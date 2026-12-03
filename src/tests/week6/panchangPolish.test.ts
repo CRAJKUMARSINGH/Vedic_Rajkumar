@@ -9,8 +9,38 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { createElement } from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import PanchangCard from '@/components/PanchangCard';
+import { calculatePanchangForDate } from '@/services/panchangService';
+import { calculateAbhijitMuhurat } from '@/services/muhuratService';
 import * as fs from 'fs';
 import * as path from 'path';
+
+describe('PanchangCard Abhijit timing', () => {
+  function openMuhurat(latitude: number, longitude: number, timezone: string, date: string) {
+    render(createElement(PanchangCard, { date, latitude, longitude, timezone, lang: 'en' }));
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Muhurat' }), { button: 0, ctrlKey: false });
+  }
+
+  it('renders the calculated daylight interval for the selected city and date', () => {
+    const date = '2026-12-03';
+    const timezone = 'Asia/Kolkata';
+    const panchang = calculatePanchangForDate(date, 19.08, 72.88, timezone);
+    const interval = calculateAbhijitMuhurat(panchang.date, panchang.sunrise, panchang.sunset);
+    const format = (value: Date) =>
+      value.toLocaleTimeString('en-IN', { timeZone: timezone, hour: '2-digit', minute: '2-digit' });
+    openMuhurat(19.08, 72.88, timezone, date);
+    expect(screen.getByLabelText(`Abhijit Muhurat: ${format(interval.startTime)} – ${format(interval.endTime)}`))
+      .toBeVisible();
+  });
+
+  it('withholds the time when there is no valid daylight interval', () => {
+    openMuhurat(78.2232, 15.6267, 'Europe/Oslo', '2026-12-03');
+    expect(screen.getByText('Time unavailable')).toBeVisible();
+    expect(screen.queryByLabelText(/Abhijit Muhurat:/)).not.toBeInTheDocument();
+  });
+});
 
 const SOURCE_PATH = path.resolve(
   __dirname,

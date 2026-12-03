@@ -1,5 +1,5 @@
 # Swami Rajeev Anand — Direct Answer
-<!-- card_hash: 127560dd53ec604d | lang: en | generated: 2026-10-24T00:00:00.000Z -->
+<!-- card_hash: fde9ac00136bdef3 | lang: en | generated: 2026-10-24T00:00:00.000Z -->
 
 Marriage: avoid (58%) (avoid, 58%)
 
@@ -7,8 +7,8 @@ Marriage: avoid (58%) (avoid, 58%)
 
 ### Why
 The call rests on these placements, not on a general stanza:
-- Venus in the 11th (Taurus) — in its own sign, self-contained but slow to move.
-- Venus in the 11th (Taurus) — in its own sign, self-contained but slow to move.
+- Venus in the 2nd (Taurus) — in its own sign, self-contained but slow to move.
+- Venus in the 2nd (Taurus) — in its own sign, self-contained but slow to move.
 
 **Check in the app**
 - [Transit (gochar) overlay](/transits)

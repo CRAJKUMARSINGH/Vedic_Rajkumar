@@ -13,11 +13,11 @@ import { maySeeBirthData, redactAnswerCard } from '@/services/answerCard/redact'
 import { renderAnswerMarkdown } from '@/services/answerCard/answerCardRender';
 
 const BIRTH = {
-  dob: '1979-07-28',
-  tob: '23:50',
-  place: 'Dungarpur, Rajasthan',
-  lat: 23.84,
-  lon: 73.71,
+  dob: '2000-10-26',
+  tob: '00:50',
+  place: 'Indore, Madhya Pradesh',
+  lat: 22.72,
+  lon: 75.86,
   tz: 'Asia/Kolkata',
   tz_defaulted: true,
 };
@@ -26,9 +26,9 @@ function fullCard(): AnswerCard {
   return {
     card_version: '1.0',
     subject: {
-      name: 'Pankaj Jain',
-      slug: 'pankaj-jain',
-      aliases: ['Pankaj'],
+      name: 'Priyansh Singh Chauhan',
+      slug: 'priyansh-singh-chauhan',
+      aliases: [],
       jatak_id: 'jatak_001',
       ...BIRTH,
     },
@@ -75,9 +75,9 @@ describe('redactAnswerCard', () => {
 
   it('keeps the non-sensitive subject fields and the verdict payload', () => {
     const redacted = redactAnswerCard(fullCard(), 'public');
-    expect(redacted.subject.name).toBe('Pankaj Jain');
-    expect(redacted.subject.slug).toBe('pankaj-jain');
-    expect(redacted.subject.aliases).toEqual(['Pankaj']);
+    expect(redacted.subject.name).toBe('Priyansh Singh Chauhan');
+    expect(redacted.subject.slug).toBe('priyansh-singh-chauhan');
+    expect(redacted.subject.aliases).toEqual([]);
     expect(redacted.subject.jatak_id).toBe('jatak_001');
     expect(redacted.direct_answer).toEqual({ hi: 'ठीक', en: 'Favourable' });
     expect(redacted.provenance.card_hash).toBe('1'.repeat(16));

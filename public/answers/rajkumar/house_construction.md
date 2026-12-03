@@ -1,5 +1,5 @@
 # Rajkumar — सीधा उत्तर
-<!-- card_hash: 43938c92f32ab6cb | lang: hi | generated: 2026-10-24T00:00:00.000Z -->
+<!-- card_hash: 46d30b67f3660276 | lang: hi | generated: 2026-10-24T00:00:00.000Z -->
 
 नया घर निर्माण सामान्य (60%) (सामान्य, 60%)
 

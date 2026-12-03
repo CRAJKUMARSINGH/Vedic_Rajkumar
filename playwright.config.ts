@@ -21,6 +21,9 @@ export default defineConfig({
     baseURL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // Video retained on failure — added from QA kit audit 2026-11-23.
+    // Complements existing trace + screenshot; no other kit changes adopted.
+    video: "retain-on-failure",
     // Cold dev-server module transform is slow on first requests; give
     // navigations the same headroom as tests/e2e/all-routes.spec.ts.
     navigationTimeout: 60_000,

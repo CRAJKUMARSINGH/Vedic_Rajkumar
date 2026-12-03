@@ -1,5 +1,5 @@
 # Rajkumar — सीधा उत्तर
-<!-- card_hash: 5825a95195a55ca5 | lang: hi | generated: 2026-10-24T00:00:00.000Z -->
+<!-- card_hash: 41905798ae05cf6c | lang: hi | generated: 2026-10-24T00:00:00.000Z -->
 
 विवाह सावधानी (53%) (सावधानी, 53%)
 

@@ -115,3 +115,12 @@ Machine entry points: `public/llms.txt` · `public/.well-known/vedic-rajkumar.js
 - `src/` — main Vite/React application.
 - `supabase/` — Supabase migrations and edge functions.
 - `KNOWLEDGE_BASE/` — domain knowledge for RAG/AI context.
+
+## Synthetic testing and design records
+
+For every synthetic testing or design case, permanently use
+`outputs/YYYY-MM-DD_HHMMSS_IST_<level>_<user-id-or-slug>/`, with the timestamp
+in Asia/Kolkata. Put the exact synthetic request and supplied fields in
+`input/`. Put the observed response, available chart and calculation data,
+PDFs when produced, status, errors, and withheld results in `output/`.
+Keep these records local and outside public assets, Git, and deployment.

@@ -1,5 +1,5 @@
 # Rajkumar — Direct Answer
-<!-- card_hash: 0058ead23b3424bd | lang: en | generated: 2026-10-24T00:00:00.000Z -->
+<!-- card_hash: f40fe9a7c193f3d8 | lang: en | generated: 2026-10-24T00:00:00.000Z -->
 
 New house construction: average (60%) (average, 60%)
 

@@ -16,13 +16,13 @@ const AS_OF = '2026-10-24';
 describe('resolveJatak', () => {
   it('finds a person by full name', () => {
     const j = resolveJatak('Premlata Jain');
-    expect(j?.id).toBe('jatak_021');
+    expect(j?.id).toBe('jatak_020');
   });
 
   it('finds a person by alias, case- and punctuation-insensitively', () => {
-    expect(resolveJatak('Premlata')?.id).toBe('jatak_021');
-    expect(resolveJatak('premlataji')?.id).toBe('jatak_021');
-    expect(resolveJatak('  MUMMY  JAIN ')?.id).toBe('jatak_021');
+    expect(resolveJatak('Premlata')?.id).toBe('jatak_020');
+    expect(resolveJatak('premlataji')?.id).toBe('jatak_020');
+    expect(resolveJatak('  MUMMY  JAIN ')?.id).toBe('jatak_020');
   });
 
   it('returns null for an unknown person', () => {
@@ -30,7 +30,7 @@ describe('resolveJatak', () => {
   });
 
   it('exposes every seed entry', () => {
-    expect(allJataks().length).toBeGreaterThanOrEqual(21);
+    expect(allJataks().length).toBeGreaterThanOrEqual(20);
     for (const j of allJataks()) {
       expect(j.id).toMatch(/^jatak_\d{3}$/);
       expect(j.dateOfBirth).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -54,7 +54,7 @@ describe('helpers', () => {
 
   it('carries the seed bank birth data through to the subject', () => {
     const s = toSubject(resolveJatak('Premlata Jain')!);
-    expect(s.jatak_id).toBe('jatak_021');
+    expect(s.jatak_id).toBe('jatak_020');
     expect(s.dob).toBe('1974-11-08');
     expect(s.tob).toBe('04:35');
     expect(s.lat).toBeCloseTo(23.84);

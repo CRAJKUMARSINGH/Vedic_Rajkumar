@@ -1,5 +1,5 @@
 # Rajkumar — Direct Answer
-<!-- card_hash: 00bb3365eaad007b | lang: en | generated: 2026-10-24T00:00:00.000Z -->
+<!-- card_hash: b62f28bcb545f16a | lang: en | generated: 2026-10-24T00:00:00.000Z -->
 
 Marriage: caution (53%) (caution, 53%)
 

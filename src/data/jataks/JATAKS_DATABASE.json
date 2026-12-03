@@ -7,22 +7,6 @@
   "jataks": [
     {
       "id": "jatak_001",
-      "name": "Pankaj Jain",
-      "dateOfBirth": "1979-07-28",
-      "timeOfBirth": "23:50",
-      "placeOfBirth": "Dungarpur",
-      "state": "Rajasthan",
-      "country": "India",
-      "coordinates": {
-        "latitude": "23.84°N",
-        "longitude": "73.71°E"
-      },
-      "relationship": "Friend/Relative",
-      "inExcel": false,
-      "notes": "Added separately — not in original Excel"
-    },
-    {
-      "id": "jatak_002",
       "name": "Priyansh Singh Chauhan",
       "dateOfBirth": "2000-10-26",
       "timeOfBirth": "00:50",
@@ -39,7 +23,7 @@
       "notes": ""
     },
     {
-      "id": "jatak_003",
+      "id": "jatak_002",
       "name": "Vishwaraj Singh Chauhan",
       "dateOfBirth": "1994-09-26",
       "timeOfBirth": "02:17",
@@ -56,7 +40,7 @@
       "notes": "Excel serial date 34603 = 1994-09-26"
     },
     {
-      "id": "jatak_004",
+      "id": "jatak_003",
       "name": "Mummy",
       "dateOfBirth": "1947-09-05",
       "timeOfBirth": "05:00",
@@ -73,7 +57,7 @@
       "notes": "Excel serial date 17415 = 1947-09-05; time 0.20833 = 05:00"
     },
     {
-      "id": "jatak_005",
+      "id": "jatak_004",
       "name": "Rajkumar",
       "dateOfBirth": "1963-09-15",
       "timeOfBirth": "06:00",
@@ -93,7 +77,7 @@
       "notes": "Excel serial 23269 = 1963-09-15; time 0.25 = 06:00; coords corrected to Aspur"
     },
     {
-      "id": "jatak_006",
+      "id": "jatak_005",
       "name": "Kanchi Jain",
       "dateOfBirth": "2004-09-08",
       "timeOfBirth": "01:05",
@@ -110,7 +94,7 @@
       "notes": "Excel serial 38238 = 2004-09-08"
     },
     {
-      "id": "jatak_007",
+      "id": "jatak_006",
       "name": "Kiwangi Jain",
       "dateOfBirth": "2010-12-21",
       "timeOfBirth": "10:10",
@@ -127,7 +111,7 @@
       "notes": ""
     },
     {
-      "id": "jatak_008",
+      "id": "jatak_007",
       "name": "Priyanka Jain",
       "dateOfBirth": "1984-10-23",
       "timeOfBirth": "05:50",
@@ -146,7 +130,7 @@
       "notes": "Excel serial 0.24305 = 05:50"
     },
     {
-      "id": "jatak_009",
+      "id": "jatak_008",
       "name": "Ajit Singh Chauhan",
       "dateOfBirth": "1975-09-07",
       "timeOfBirth": "05:35",
@@ -163,7 +147,7 @@
       "notes": "Excel serial 27644 = 1975-09-07"
     },
     {
-      "id": "jatak_010",
+      "id": "jatak_009",
       "name": "Hunar Jain",
       "dateOfBirth": "1996-09-09",
       "timeOfBirth": "12:47",
@@ -179,7 +163,7 @@
       "notes": "Added separately — not in original Excel"
     },
     {
-      "id": "jatak_011",
+      "id": "jatak_010",
       "name": "Dhairya Bittu Arthuna",
       "dateOfBirth": "2021-05-02",
       "timeOfBirth": "05:45",
@@ -196,7 +180,7 @@
       "notes": "Excel serial 44318 = 2021-05-02; full name from Excel: DHAIRYA BITTU ARTHUNA"
     },
     {
-      "id": "jatak_012",
+      "id": "jatak_011",
       "name": "Naman Shah",
       "dateOfBirth": "1997-03-29",
       "timeOfBirth": "03:32",
@@ -213,7 +197,7 @@
       "notes": "Excel serial 35518 = 1997-03-29"
     },
     {
-      "id": "jatak_013",
+      "id": "jatak_012",
       "name": "Jaya Sisodia",
       "dateOfBirth": "1994-06-25",
       "timeOfBirth": "11:00",
@@ -230,7 +214,7 @@
       "notes": "Excel: 'Jaya Sisodia Indore'; serial 34510 = 1994-06-25"
     },
     {
-      "id": "jatak_014",
+      "id": "jatak_013",
       "name": "Jyoti Chauhan",
       "dateOfBirth": "1969-02-21",
       "timeOfBirth": "16:45",
@@ -246,7 +230,7 @@
       "notes": "Added separately"
     },
     {
-      "id": "jatak_015",
+      "id": "jatak_014",
       "name": "Priyraj Singh Ranawat",
       "dateOfBirth": "1997-01-30",
       "timeOfBirth": "06:26",
@@ -262,7 +246,7 @@
       "notes": "Added manually — 30 January 1997, 6:26 AM, Udaipur, Rajasthan"
     },
     {
-      "id": "jatak_016",
+      "id": "jatak_015",
       "name": "Priyawrit Singh Ranawat",
       "dateOfBirth": "1999-10-08",
       "timeOfBirth": "07:43",
@@ -278,7 +262,7 @@
       "notes": "Added manually — 8 October 1999, 7:43 AM, Udaipur, Rajasthan"
     },
     {
-      "id": "jatak_017",
+      "id": "jatak_016",
       "name": "Swami Rajeev Anand",
       "dateOfBirth": "1989-05-10",
       "timeOfBirth": "05:10",
@@ -294,7 +278,7 @@
       "notes": "Added manually via user request"
     },
     {
-      "id": "jatak_018",
+      "id": "jatak_017",
       "name": "Arpit",
       "dateOfBirth": "2001-10-03",
       "timeOfBirth": "08:05",
@@ -313,7 +297,7 @@
       "notes": "Marriage matching prospect – 2026"
     },
     {
-      "id": "jatak_019",
+      "id": "jatak_018",
       "name": "Anukrati Sharma",
       "dateOfBirth": "2002-01-11",
       "timeOfBirth": "15:02",
@@ -332,7 +316,7 @@
       "notes": "Match prospect for Arpit – expected ~24/36"
     },
     {
-      "id": "jatak_020",
+      "id": "jatak_019",
       "name": "Parshvi Sharma",
       "dateOfBirth": "2002-02-02",
       "timeOfBirth": "21:12",
@@ -351,9 +335,13 @@
       "notes": "Match prospect for Arpit – expected ~27/36"
     },
     {
-      "id": "jatak_021",
+      "id": "jatak_020",
       "name": "Premlata Jain",
-      "aliases": ["Premlata", "Premlataji", "Mummy Jain"],
+      "aliases": [
+        "Premlata",
+        "Premlataji",
+        "Mummy Jain"
+      ],
       "dateOfBirth": "1974-11-08",
       "timeOfBirth": "04:35",
       "placeOfBirth": "Aspur",

@@ -14,17 +14,17 @@ function fullCard(): AnswerCard {
   return {
     card_version: '1.0',
     subject: {
-      name: 'Pankaj Jain',
-      slug: 'pankaj-jain',
+      name: 'Priyansh Singh Chauhan',
+      slug: 'priyansh-singh-chauhan',
       aliases: [],
       jatak_id: 'jatak_001',
-      dob: '1979-07-28',
-      tob: '23:50',
-      place: 'Dungarpur, Rajasthan',
-      lat: 23.84,
-      lon: 73.71,
+      dob: '2000-10-26',
+      tob: '00:50',
+      place: 'Indore, Madhya Pradesh',
+      lat: 22.72,
+      lon: 75.86,
       tz: 'Asia/Kolkata',
-      tz_defaulted: true,
+      tz_defaulted: false,
     },
     query: {
       asked: 'Forecast prospects',
@@ -78,7 +78,7 @@ describe('GET /v1/answer — confidentiality', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('responds with the verdict-only projection, never raw birth data', async () => {
-    const res = await api.request('/v1/answer?person=Pankaj+Jain&lang=en');
+    const res = await api.request('/v1/answer?person=Priyansh+Singh+Chauhan&lang=en');
     expect(res.status).toBe(200);
     const body = await res.json();
 
@@ -86,13 +86,13 @@ describe('GET /v1/answer — confidentiality', () => {
       expect(body.subject).not.toHaveProperty(key);
     }
     expect(body.subject.birth_hash).toMatch(/^[0-9a-f]{16}$/);
-    expect(JSON.stringify(body)).not.toContain('1979-07-28');
-    expect(JSON.stringify(body)).not.toContain('23:50');
-    expect(JSON.stringify(body)).not.toContain('Dungarpur');
+    expect(JSON.stringify(body)).not.toContain('2000-10-26');
+    expect(JSON.stringify(body)).not.toContain('00:50');
+    expect(JSON.stringify(body)).not.toContain('Indore');
   });
 
   it('still carries the verdict an agent is meant to relay', async () => {
-    const res = await api.request('/v1/answer?person=Pankaj+Jain&lang=en');
+    const res = await api.request('/v1/answer?person=Priyansh+Singh+Chauhan&lang=en');
     const body = await res.json();
     expect(body.direct_answer.en).toBe('Favourable');
     expect(body.provenance.card_hash).toBe('1'.repeat(16));

@@ -20,35 +20,35 @@
 import { describe, expect, it } from 'vitest';
 import { assertNoPii, PII_KEYS } from '@/services/answerCard/publishGuard';
 
-const SUBJECT = { dob: '1979-07-28', tob: '23:50', place: 'Dungarpur' };
+const SUBJECT = { dob: '2000-10-26', tob: '00:50', place: 'Indore' };
 
 describe('assertNoPii — JSON artifacts', () => {
   it('throws when the subject carries any raw birth key', () => {
     for (const key of PII_KEYS) {
-      const json = JSON.stringify({ subject: { name: 'Pankaj Jain', [key]: 'x' } });
-      expect(() => assertNoPii('pankaj-jain/_all.json', json, SUBJECT)).toThrow(
+      const json = JSON.stringify({ subject: { name: 'Priyansh Singh Chauhan', [key]: 'x' } });
+      expect(() => assertNoPii('priyansh-singh-chauhan/_all.json', json, SUBJECT)).toThrow(
         new RegExp(`subject carries ${key}`),
       );
     }
   });
 
   it('passes a redacted subject (no raw keys)', () => {
-    const json = JSON.stringify({ subject: { name: 'Pankaj Jain', birth_hash: 'a'.repeat(16) } });
-    expect(() => assertNoPii('pankaj-jain/_all.json', json, SUBJECT)).not.toThrow();
+    const json = JSON.stringify({ subject: { name: 'Priyansh Singh Chauhan', birth_hash: 'a'.repeat(16) } });
+    expect(() => assertNoPii('priyansh-singh-chauhan/_all.json', json, SUBJECT)).not.toThrow();
   });
 });
 
 describe('assertNoPii — markdown artifacts', () => {
   it("throws when the prose contains the subject's place, even incidentally", () => {
-    const md = 'The native, born in Dungarpur, will prosper.';
-    expect(() => assertNoPii('pankaj-jain/_all.md', md, SUBJECT)).toThrow(
+    const md = 'The native, born in Indore, will prosper.';
+    expect(() => assertNoPii('priyansh-singh-chauhan/_all.md', md, SUBJECT)).toThrow(
       /markdown contains the subject's place/,
     );
   });
 
   it("throws when the prose contains the subject's dob or tob", () => {
-    expect(() => assertNoPii('a.md', 'Born 1979-07-28.', SUBJECT)).toThrow(/subject's dob/);
-    expect(() => assertNoPii('a.md', 'At 23:50 precisely.', SUBJECT)).toThrow(/subject's tob/);
+    expect(() => assertNoPii('a.md', 'Born 2000-10-26.', SUBJECT)).toThrow(/subject's dob/);
+    expect(() => assertNoPii('a.md', 'At 00:50 precisely.', SUBJECT)).toThrow(/subject's tob/);
   });
 
   it('passes verdict-only prose that omits every raw value', () => {
@@ -76,9 +76,9 @@ describe('assertNoPii — token anchoring (false positives)', () => {
   it('anchors values containing regex metacharacters literally', () => {
     // A dob is hyphenated and a tob colon-separated; both must be matched
     // literally rather than as pattern syntax.
-    expect(() => assertNoPii('a.md', 'Date 1979-07-28.', SUBJECT)).toThrow(/subject's dob/);
-    expect(() => assertNoPii('a.md', 'Time 23:50.', SUBJECT)).toThrow(/subject's tob/);
+    expect(() => assertNoPii('a.md', 'Date 2000-10-26.', SUBJECT)).toThrow(/subject's dob/);
+    expect(() => assertNoPii('a.md', 'Time 00:50.', SUBJECT)).toThrow(/subject's tob/);
     // And a value that is only ever a substring must not match.
-    expect(() => assertNoPii('a.md', 'Ref 1979-07-281 and 123:50.', SUBJECT)).not.toThrow();
+    expect(() => assertNoPii('a.md', 'Ref 2000-10-261 and 100:50.', SUBJECT)).not.toThrow();
   });
 });

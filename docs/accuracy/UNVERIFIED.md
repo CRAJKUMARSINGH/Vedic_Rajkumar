@@ -85,3 +85,18 @@ together.
 Verification is per _claim_, not per _module_: a chart whose ascendant is verified
 by Swiss Ephemeris does not make its yogas verified. That distinction is the whole
 point of the list.
+
+## Synthetic review suite scope
+
+The 453-session December 2026 review checks service intake, calculation payloads,
+matching factor limits, and PDF generation using synthetic inputs. The browser
+attempts timed out during local navigation. The 15-chart corpus and the extended
+Swiss Ephemeris validation remain separate gates. Structural checks on D1 and
+divisional payloads do not expand their independently verified scope.
+
+The review identified two source-level calculation gaps that remain open.
+The primary question-analysis casting path accepts place coordinates but
+does not pass them to its ephemeris calculation. The date-based Panchang path
+always selects the first half of the tithi when computing Karana. The review
+also replaced a fixed Abhijit timing placeholder with the existing daylight
+calculation and an explicit unavailable state.

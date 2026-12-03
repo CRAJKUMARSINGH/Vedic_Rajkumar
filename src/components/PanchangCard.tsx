@@ -19,6 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
 import ChartEmptyState from '@/components/ChartEmptyState';
 import { calculatePanchangForDate } from '@/services/panchangService';
+import { calculateAbhijitMuhurat } from '@/services/muhuratService';
 import { formatCalendarDate } from '@/utils/panchangAstronomy';
 import {
   Calendar,
@@ -108,6 +109,10 @@ function buildDisplayData(raw: any, dateStr: string, timezone: string): any {
     percentage: k.percentage ?? 50,
   };
 
+  const abhijit = raw.sunrise instanceof Date && raw.sunset instanceof Date && raw.sunset > raw.sunrise
+    ? calculateAbhijitMuhurat(raw.date, raw.sunrise, raw.sunset)
+    : null;
+
   return {
     tithi,
     nakshatra,
@@ -117,7 +122,9 @@ function buildDisplayData(raw: any, dateStr: string, timezone: string): any {
     sunset:   fmt(raw.sunset),
     moonrise: fmt(raw.moonrise),
     moonset:  fmt(raw.moonset),
-    abhijitMuhurat: raw.abhijitMuhurat ?? { start: '11:45 AM', end: '12:30 PM' },
+    abhijitMuhurat: raw.abhijitMuhurat ?? (abhijit
+      ? { start: fmt(abhijit.startTime), end: fmt(abhijit.endTime) }
+      : null),
     auspiciousTimes:   raw.auspiciousTimes   ?? [],
     inauspiciousTimes: raw.inauspiciousTimes ?? [],
     rahuKaal:  raw.rahuKaal ?? { start: '—', end: '—' },
@@ -361,10 +368,16 @@ const PanchangCard: React.FC<PanchangCardProps> = ({
               <Card className="p-3 border-green-200 bg-green-50 mb-3">
                 <div className="flex items-center justify-between mb-2">
                   <h5 className={`font-medium ${isHi ? 'font-hindi' : ''}`}>{isHi ? 'अभिजित मुहूर्त' : 'Abhijit Muhurat'}</h5>
-                  <Badge className="bg-green-600 text-white">{isHi ? 'सर्वोत्तम' : 'Best'}</Badge>
+                  {panchangData.abhijitMuhurat && (
+                    <Badge className="bg-green-600 text-white">{isHi ? 'सर्वोत्तम' : 'Best'}</Badge>
+                  )}
                 </div>
-                <p className="text-sm text-green-800" aria-label={`Abhijit Muhurat: ${panchangData.abhijitMuhurat?.start ?? '11:45 AM'} to ${panchangData.abhijitMuhurat?.end ?? '12:30 PM'}`}>
-                  {panchangData.abhijitMuhurat?.start ?? '11:45 AM'} – {panchangData.abhijitMuhurat?.end ?? '12:30 PM'}
+                <p className="text-sm text-green-800" aria-label={panchangData.abhijitMuhurat
+                  ? `${isHi ? 'अभिजित मुहूर्त:' : 'Abhijit Muhurat:'} ${panchangData.abhijitMuhurat.start} – ${panchangData.abhijitMuhurat.end}`
+                  : undefined}>
+                  {panchangData.abhijitMuhurat
+                    ? `${panchangData.abhijitMuhurat.start} – ${panchangData.abhijitMuhurat.end}`
+                    : isHi ? 'समय उपलब्ध नहीं है' : 'Time unavailable'}
                 </p>
               </Card>
               {(panchangData.auspiciousTimes as any[]).map((time: any, i: number) => (
