@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm i -g supabase
-      - run: ./ops/backups/backup.sh
+      - run: chmod +x ./ops/backups/backup.sh && ./ops/backups/backup.sh
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           DATABASE_URL: ${{ secrets.DATABASE_URL || secrets.PROD_DB_URL }}
