@@ -16,7 +16,7 @@ jobs:
       - name: Install psql
         run: sudo apt-get update && sudo apt-get install -y postgresql-client-16
       - name: Coverage for every kind
-        env: { DB: '${{ secrets.PROD_DB_URL }}' }
+        env: { DB: '${{ secrets.DATABASE_URL || secrets.PROD_DB_URL }}' }
         run: |
           fail=0
           check() {
@@ -31,7 +31,7 @@ jobs:
           check dasha 9
           exit $fail
       - name: Festival calendar for this year and next
-        env: { DB: '${{ secrets.PROD_DB_URL }}' }
+        env: { DB: '${{ secrets.DATABASE_URL || secrets.PROD_DB_URL }}' }
         run: |
           y=$(date +%Y); n=$((y+1))
           for year in $y $n; do
@@ -44,7 +44,7 @@ jobs:
             }
           done
       - name: Golden fixture is in sync with the DB
-        env: { DB: '${{ secrets.PROD_DB_URL }}' }
+        env: { DB: '${{ secrets.DATABASE_URL || secrets.PROD_DB_URL }}' }
         run: npm run content:golden:sync -- --check
       - name: Log the window
         if: always()

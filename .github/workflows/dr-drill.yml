@@ -25,12 +25,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y postgresql-client-16
       - name: Run the restore drill against production
         env:
-          SOURCE_DB_URL: ${{ secrets.PROD_DB_URL }}
+          SOURCE_DB_URL: ${{ secrets.DATABASE_URL || secrets.PROD_DB_URL }}
           TARGET_DB_URL: postgresql://postgres:drill@127.0.0.1:5433/scratch
         run: node scripts/dr-restore-drill.mjs
       - name: Fail if readiness regressed
         env:
-          SOURCE_DB_URL: ${{ secrets.PROD_DB_URL }}
+          SOURCE_DB_URL: ${{ secrets.DATABASE_URL || secrets.PROD_DB_URL }}
         run: |
           npm run --silent dr:readiness | tee /tmp/readiness.json
           node -e "

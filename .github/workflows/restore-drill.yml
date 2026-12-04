@@ -29,12 +29,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Install pg client
+        # ubuntu-latest does NOT ship pg_dump/psql; drill-restore.mjs exits 2
+        # without them.
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client-16
+
       - name: Run the restore drill
-        # ubuntu-latest ships pg_dump and psql. Exits non-zero if any assertion
-        # fails, so a silent regression in the backup or its RLS is loud.
+        # Exits non-zero if any assertion fails, so a silent regression in the
+        # backup or its RLS is loud.
         run: npm run drill:restore
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL || secrets.PROD_DB_URL }}
 
       - name: Upload the drill report
         if: always()
