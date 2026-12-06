@@ -3,7 +3,7 @@
   "sourceFile": "ASTROLOGICAL CHART DATABASE FEB 2014-DESKTOP-3RRLJHF.xlsx",
   "createdDate": "2014-02-01",
   "lastUpdated": "2026-12-03",
-  "totalJataks": 21,
+  "totalJataks": 20,
   "jataks": [
     {
       "id": "jatak_001",
@@ -336,27 +336,6 @@
     },
     {
       "id": "jatak_020",
-      "name": "Premlata Jain",
-      "aliases": [
-        "Premlata",
-        "Premlataji",
-        "Mummy Jain"
-      ],
-      "dateOfBirth": "1974-11-08",
-      "timeOfBirth": "04:35",
-      "placeOfBirth": "Aspur",
-      "state": "Rajasthan",
-      "country": "India",
-      "coordinates": {
-        "latitude": "23.84°N",
-        "longitude": "73.71°E"
-      },
-      "relationship": "Mother",
-      "inExcel": false,
-      "notes": "Added for answer-card coverage — CONFIRM dob/time against family record"
-    },
-    {
-      "id": "jatak_021",
       "name": "Surabhi Sharma",
       "dateOfBirth": "1999-02-16",
       "timeOfBirth": "15:15",
