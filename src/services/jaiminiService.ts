@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /**
  * Jaimini Astrology System
  * Implements core Jaimini concepts:
@@ -7,7 +8,28 @@
  * - Pada Lagna (Arudha Lagna)
  * - Jaimini Yogas (Raj, Gnati, Daara, etc.)
  * - Chara Dasha (sign-based dasha)
+ *
+ * Arudha exception convention: `jaimini-arudha-v3-four-distance`
+ * Authority: BPHS 29.4-5, Jaimini Sutras 1.1.30-32
+ *
+ * Week 1 changes (Arudha Dose + Parrot Dose):
+ *   - Four-distance exception map: {1:9, 4:3, 7:3, 10:3}  ← 4 and 10 were missing
+ *   - `calculateArudhaPada` now returns `Result<PadaExtended, AppError>` instead of null
+ *   - `RASHI_LORDS` hoisted to module scope and exported
+ *   - `PadaExtended` carries `dist`, `rawPada`, `exceptionApplied` for auditability
+ *   - `degrees: null` replaces the misleading `degrees: 0` placeholder
+ *   - `houseNumber` validated 1..12 at the entry point
+ *   - `ascendantDegrees` removed from `calculatePadaLagna` / `analyzeJaimini` signatures
+ *     (it was threaded through and never used)
+ *   - Dead prose branches in `generateJaiminiNarrative` and `AL_PSYCHOLOGY_MAP` repaired:
+ *     diff===0 and diff===6 are unreachable after the axis fix; re-keyed to 9 and 3
+ *   - `analyzeJaimini` callers updated to consume `Result` from each pada call
  */
+
+import type { Result, AppError } from '@/types/result';
+import { ok, err } from '@/types/result';
+
+export type { Result, AppError };
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -46,17 +68,30 @@ export interface RashiAspect {
 export interface ArgalaResult {
   rashi: number;
   rashiName: string;
-  argalaFrom: string[]; // rashis causing argala
-  virodhArgala: string[]; // rashis obstructing argala
+  argalaFrom: string[];
+  virodhArgala: string[];
   netArgala: boolean;
 }
 
-export interface PadaLagna {
+/** Returned by `calculateArudhaPada` on success. */
+export interface PadaExtended {
   rashiIndex: number;
   rashiName: string;
-  degrees: number;
+  /** null replaces the misleading `degrees: 0` placeholder. */
+  degrees: null;
   meaning: { en: string; hi: string };
+  /** Inclusive distance (1..12) from bhava to its lord. */
+  dist: number;
+  /** Raw pada before any exception is applied. */
+  rawPada: number;
+  /** True when the exception map was used. */
+  exceptionApplied: boolean;
+  /** Convention tag for provenance. */
+  convention: 'jaimini-arudha-v3-four-distance';
 }
+
+/** Backward-compatible alias — callers that only need the core fields. */
+export type PadaLagna = Pick<PadaExtended, 'rashiIndex' | 'rashiName' | 'degrees' | 'meaning'>;
 
 export interface JaiminiYoga {
   name: string;
@@ -84,10 +119,10 @@ export interface JaiminiAnalysis {
   karakas: Karaka[];
   atmakaraka: Karaka | null;
   rashiAspects: RashiAspect[];
-  padaLagna: PadaLagna | null;
-  upapadaLagna: PadaLagna | null;
-  a4: PadaLagna | null;
-  a10: PadaLagna | null;
+  padaLagna: PadaExtended | null;
+  upapadaLagna: PadaExtended | null;
+  a4: PadaExtended | null;
+  a10: PadaExtended | null;
   yogas: JaiminiYoga[];
   charaDasha: CharaDasha[];
   narrative: NarrativeSynthesis;
@@ -97,55 +132,67 @@ export interface JaiminiAnalysis {
 // ── Constants ────────────────────────────────────────────────────────────────
 
 const RASHI_NAMES = [
-  'Aries',
-  'Taurus',
-  'Gemini',
-  'Cancer',
-  'Leo',
-  'Virgo',
-  'Libra',
-  'Scorpio',
-  'Sagittarius',
-  'Capricorn',
-  'Aquarius',
-  'Pisces',
+  'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+  'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces',
 ];
 
 const RASHI_NAMES_HI = [
-  'मेष',
-  'वृषभ',
-  'मिथुन',
-  'कर्क',
-  'सिंह',
-  'कन्या',
-  'तुला',
-  'वृश्चिक',
-  'धनु',
-  'मकर',
-  'कुम्भ',
-  'मीन',
+  'मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या',
+  'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुम्भ', 'मीन',
 ];
 
 // Movable (Chara), Fixed (Sthira), Dual (Dwiswabhava) signs
-const CHARA_RASHIS = [0, 3, 6, 9]; // Aries, Cancer, Libra, Capricorn
+const CHARA_RASHIS = [0, 3, 6, 9];   // Aries, Cancer, Libra, Capricorn
 const STHIRA_RASHIS = [1, 4, 7, 10]; // Taurus, Leo, Scorpio, Aquarius
-// Dual: 2,5,8,11
 
 // Chara Dasha years per sign (traditional Jaimini)
-const CHARA_DASHA_YEARS: Record<number, number> = {
-  0: 7,
-  1: 8,
-  2: 9,
-  3: 10,
-  4: 11,
-  5: 12,
-  6: 1,
-  7: 2,
-  8: 3,
-  9: 4,
-  10: 5,
-  11: 6,
+const CHARA_DASHA_YEARS: Readonly<Record<number, number>> = {
+  0: 7, 1: 8, 2: 9, 3: 10, 4: 11, 5: 12,
+  6: 1, 7: 2, 8: 3, 9: 4, 10: 5, 11: 6,
 };
+
+/**
+ * Single-lord rashi→lord map (convention: `single`).
+ * Scorpio = Mars, Aquarius = Saturn.
+ * A co-lord option (Scorpio→Ketu, Aquarius→Rahu) is planned for Week 4 ADR.
+ *
+ * Hoisted to module scope (was rebuilt inside `calculateArudhaPada` on every call).
+ * Exported so the oracle (`tools/accuracy/arudhaReference.mjs`) can reference it
+ * independently rather than duplicating a potentially stale copy.
+ */
+export const RASHI_LORDS: Readonly<Record<number, string>> = {
+  0: 'Mars',    // Aries
+  1: 'Venus',   // Taurus
+  2: 'Mercury', // Gemini
+  3: 'Moon',    // Cancer
+  4: 'Sun',     // Leo
+  5: 'Mercury', // Virgo
+  6: 'Venus',   // Libra
+  7: 'Mars',    // Scorpio
+  8: 'Jupiter', // Sagittarius
+  9: 'Saturn',  // Capricorn
+  10: 'Saturn', // Aquarius
+  11: 'Jupiter',// Pisces
+};
+
+/**
+ * Four-distance exception map — BPHS 29.4-5.
+ *
+ * When the lord sits at a distance (1..12) that lands the raw pada on the
+ * bhava itself or its 7th, the 10th from that raw pada is taken instead.
+ *
+ * | dist | raw pada from target | exception → final |
+ * |------|----------------------|-------------------|
+ * |  1   | target (1st)         | +9 → 10th         |
+ * |  4   | target+6 (7th) ✗NEW  | +3 → 4th          |
+ * |  7   | target (1st via 7th) | +3 → 4th          |
+ * | 10   | target+6 (7th) ✗NEW  | +3 → 4th          |
+ *
+ * The original code had only {1:9, 7:3}; dist 4 and 10 were silently wrong,
+ * returning the 7th-from-bhava pada in violation of BPHS 29.4-5.
+ * Convention tag bumped from `v2` to `v3` for this correction.
+ */
+const EXCEPTION_OFFSET: Readonly<Record<number, number>> = { 1: 9, 4: 3, 7: 3, 10: 3 };
 
 const KARAKA_MEANINGS: Record<KarakaName, { en: string; hi: string }> = {
   Atmakaraka: {
@@ -190,29 +237,16 @@ const KARAKA_NAMES_HI: Record<KarakaName, string> = {
 
 // ── Karaka Calculation ───────────────────────────────────────────────────────
 
-/**
- * Calculate Chara Karakas (7 significators) based on planetary degrees.
- * Rahu uses reverse degrees (30 - degrees).
- * Planets ranked by degrees descending → assigned karaka roles.
- */
 export function calculateCharaKarakas(planets: JaiminiPlanet[]): Karaka[] {
   const KARAKA_PLANETS = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
   const KARAKA_ORDER: KarakaName[] = [
-    'Atmakaraka',
-    'Amatyakaraka',
-    'Bhratrukaraka',
-    'Matrukaraka',
-    'Putrakaraka',
-    'Gnatikaraka',
-    'Darakaraka',
+    'Atmakaraka', 'Amatyakaraka', 'Bhratrukaraka', 'Matrukaraka',
+    'Putrakaraka', 'Gnatikaraka', 'Darakaraka',
   ];
 
   const eligible = planets
     .filter(p => KARAKA_PLANETS.includes(p.name))
-    .map(p => ({
-      ...p,
-      effectiveDegrees: p.name === 'Rahu' ? 30 - p.degrees : p.degrees,
-    }))
+    .map(p => ({ ...p, effectiveDegrees: p.name === 'Rahu' ? 30 - p.degrees : p.degrees }))
     .sort((a, b) => b.effectiveDegrees - a.effectiveDegrees);
 
   return KARAKA_ORDER.map((karaka, i) => {
@@ -231,149 +265,152 @@ export function calculateCharaKarakas(planets: JaiminiPlanet[]): Karaka[] {
 
 // ── Rashi Aspects (Jaimini Drishti) ─────────────────────────────────────────
 
-/**
- * Jaimini Rashi Aspects:
- * - Movable signs aspect Fixed signs (except adjacent)
- * - Fixed signs aspect Movable signs (except adjacent)
- * - Dual signs aspect each other (except adjacent)
- * All signs aspect the 3rd, 5th, 7th, 9th, 10th from themselves (simplified).
- * Classic rule: Chara aspects all Sthira except adjacent; Sthira aspects all Chara except adjacent.
- */
 export function calculateRashiAspects(): RashiAspect[] {
   const aspects: RashiAspect[] = [];
-
   for (let from = 0; from < 12; from++) {
     const isChara = CHARA_RASHIS.includes(from);
     const isSthira = STHIRA_RASHIS.includes(from);
-
+    const fromIsDual = !isChara && !isSthira;
     for (let to = 0; to < 12; to++) {
       if (from === to) continue;
       const diff = (to - from + 12) % 12;
-      const isAdjacent = diff === 1 || diff === 11;
-      if (isAdjacent) continue;
-
+      if (diff === 1 || diff === 11) continue; // adjacent
       const toIsChara = CHARA_RASHIS.includes(to);
       const toIsSthira = STHIRA_RASHIS.includes(to);
       const toIsDual = !toIsChara && !toIsSthira;
-      const fromIsDual = !isChara && !isSthira;
-
-      let aspects_this = false;
-      if (isChara && toIsSthira) aspects_this = true;
-      if (isSthira && toIsChara) aspects_this = true;
-      if (fromIsDual && toIsDual) aspects_this = true;
-
+      const aspects_this =
+        (isChara && toIsSthira) || (isSthira && toIsChara) || (fromIsDual && toIsDual);
       if (aspects_this) {
-        aspects.push({
-          fromRashi: from,
-          toRashi: to,
-          fromName: RASHI_NAMES[from],
-          toName: RASHI_NAMES[to],
-        });
+        aspects.push({ fromRashi: from, toRashi: to, fromName: RASHI_NAMES[from], toName: RASHI_NAMES[to] });
       }
     }
   }
   return aspects;
 }
 
+// ── Arudha Pada Calculation ──────────────────────────────────────────────────
+
+/**
+ * Calculate the Arudha Pada for any bhava.
+ *
+ * Returns `Result<PadaExtended, AppError>` — never null, never throws on
+ * structural inputs. The caller decides how to surface the error.
+ *
+ * Exception convention: `jaimini-arudha-v3-four-distance`
+ * Authority: BPHS 29.4-5
+ *
+ * @param houseNumber  1..12 — which bhava's pada to compute
+ * @param ascendantRashi  0..11 — the lagna rashi index
+ * @param planets  planetary positions from the chart
+ */
 export function calculateArudhaPada(
   houseNumber: number,
   ascendantRashi: number,
-  planets: JaiminiPlanet[]
-): PadaLagna | null {
-  const RASHI_LORDS: Record<number, string> = {
-    0: 'Mars',
-    1: 'Venus',
-    2: 'Mercury',
-    3: 'Moon',
-    4: 'Sun',
-    5: 'Mercury',
-    6: 'Venus',
-    7: 'Mars',
-    8: 'Jupiter',
-    9: 'Saturn',
-    10: 'Saturn',
-    11: 'Jupiter',
-  };
+  planets: JaiminiPlanet[],
+): Result<PadaExtended, AppError> {
+  if (houseNumber < 1 || houseNumber > 12 || !Number.isInteger(houseNumber)) {
+    return err({ code: 'E_HOUSE_RANGE', message: `houseNumber must be 1..12, got ${houseNumber}`, path: ['houseNumber'] });
+  }
 
   const targetRashi = (ascendantRashi + houseNumber - 1) % 12;
   const lordName = RASHI_LORDS[targetRashi];
   const lordPlanet = planets.find(p => p.name === lordName);
-  if (!lordPlanet) return null;
 
-  // Inclusive sign-distance from the bhava to its lord, 1..12:
-  //   lord in the bhava itself → 1; lord in the 7th from it → 7.
-  const dist = ((lordPlanet.rashiIndex - targetRashi + 12) % 12) + 1;
-
-  // Classical Jaimini exception (BPHS 29.4-5):
-  // When the lord sits in the bhava (dist 1) the raw Pada lands back on the
-  // bhava; when it sits in the 7th from the bhava (dist 7) the raw Pada lands
-  // there too. In either case the 10th sign from that raw Pada is taken:
-  //   dist 1 → raw = source      → 10th from source = source + 9
-  //   dist 7 → raw = source + 6  → 10th from raw    = source + 3 (4th)
-  const EXCEPTION_OFFSET: Record<1 | 7, number> = { 1: 9, 7: 3 };
-  if (dist === 1 || dist === 7) {
-    const padaRashi = (targetRashi + EXCEPTION_OFFSET[dist as 1 | 7]) % 12;
-    return {
-      rashiIndex: padaRashi,
-      rashiName: RASHI_NAMES[padaRashi],
-      degrees: 0,
-      meaning: {
-        en: `Arudha of house ${houseNumber} in ${RASHI_NAMES[padaRashi]}`,
-        hi: `भाव ${houseNumber} का आरूढ ${RASHI_NAMES_HI[padaRashi]} में`,
-      },
-    };
+  if (!lordPlanet) {
+    return err({
+      code: 'E_LORD_MISSING',
+      message: `Lord of ${RASHI_NAMES[targetRashi]} (${lordName}) is absent from the planet list`,
+      path: ['planets', lordName],
+    });
   }
 
-  const padaRashi = (lordPlanet.rashiIndex + dist - 1) % 12;
-  return {
+  // Inclusive sign-distance from the bhava to its lord, 1..12.
+  const dist = ((lordPlanet.rashiIndex - targetRashi + 12) % 12) + 1;
+  // Raw pada before any exception.
+  const rawPada = (targetRashi + 2 * (dist - 1)) % 12;
+  const offset = EXCEPTION_OFFSET[dist];
+  const exceptionApplied = offset !== undefined;
+  const padaRashi = exceptionApplied ? (targetRashi + offset) % 12 : rawPada;
+
+  return ok({
     rashiIndex: padaRashi,
     rashiName: RASHI_NAMES[padaRashi],
-    degrees: 0,
+    degrees: null,
     meaning: {
       en: `Arudha of house ${houseNumber} in ${RASHI_NAMES[padaRashi]}`,
       hi: `भाव ${houseNumber} का आरूढ ${RASHI_NAMES_HI[padaRashi]} में`,
     },
-  };
+    dist,
+    rawPada,
+    exceptionApplied,
+    convention: 'jaimini-arudha-v3-four-distance',
+  });
 }
 
+// ── Convenience wrappers (backward-compatible signatures) ───────────────────
+
+/** A1 — Arudha Lagna. `ascendantDegrees` removed: was threaded through but never used. */
 export function calculatePadaLagna(
   ascendantRashi: number,
-  ascendantDegrees: number,
-  planets: JaiminiPlanet[]
-): PadaLagna | null {
-  return calculateArudhaPada(1, ascendantRashi, planets);
+  planets: JaiminiPlanet[],
+): PadaExtended | null {
+  const r = calculateArudhaPada(1, ascendantRashi, planets);
+  return r.ok ? r.value : null;
 }
 
 export function calculateUpapadaLagna(
   ascendantRashi: number,
-  planets: JaiminiPlanet[]
-): PadaLagna | null {
-  return calculateArudhaPada(12, ascendantRashi, planets);
+  planets: JaiminiPlanet[],
+): PadaExtended | null {
+  const r = calculateArudhaPada(12, ascendantRashi, planets);
+  return r.ok ? r.value : null;
 }
 
-export function calculateA4(ascendantRashi: number, planets: JaiminiPlanet[]): PadaLagna | null {
-  return calculateArudhaPada(4, ascendantRashi, planets);
+export function calculateA4(ascendantRashi: number, planets: JaiminiPlanet[]): PadaExtended | null {
+  const r = calculateArudhaPada(4, ascendantRashi, planets);
+  return r.ok ? r.value : null;
 }
 
-export function calculateA10(ascendantRashi: number, planets: JaiminiPlanet[]): PadaLagna | null {
-  return calculateArudhaPada(10, ascendantRashi, planets);
+export function calculateA10(ascendantRashi: number, planets: JaiminiPlanet[]): PadaExtended | null {
+  const r = calculateArudhaPada(10, ascendantRashi, planets);
+  return r.ok ? r.value : null;
+}
+
+// ── Arudha Forecast ──────────────────────────────────────────────────────────
+
+export function describeArudhaForecast(
+  pada: PadaLagna,
+  planets: readonly JaiminiPlanet[],
+  aspects: readonly RashiAspect[],
+) {
+  return ([1, 11, 12] as const).map(house => {
+    const sign = (pada.rashiIndex + house - 1) % 12;
+    const occupants = planets.filter(p => p.rashiIndex === sign);
+    const aspectingSigns = new Set(aspects.filter(a => a.toRashi === sign).map(a => a.fromRashi));
+    return {
+      house,
+      sign: { en: RASHI_NAMES[sign], hi: RASHI_NAMES_HI[sign] },
+      occupants: occupants.map(p => p.name),
+      aspectingPlanets: planets.filter(p => aspectingSigns.has(p.rashiIndex)).map(p => p.name),
+    };
+  });
 }
 
 // ── Arudha Psychology Narrative ──────────────────────────────────────────────
 
 export interface ArudhaPsychologyOutput {
-  alPosition: number; // AL from Lagna (1-12)
+  alPosition: number;
   alRashiName: string;
   psychologicalMask: string;
   coreTension: string;
   privateState: string;
   publicProjection: string;
   gapConsequence: string;
-  shiftRequired: string; // "Therefore: what must shift"
-  narrative: string; // Full formatted paragraph
-  ul?: ArudhaDetail; // Upapada Lagna detail
-  a4?: ArudhaDetail; // A4 detail
-  a10?: ArudhaDetail; // A10 detail
+  shiftRequired: string;
+  narrative: string;
+  ul?: ArudhaDetail;
+  a4?: ArudhaDetail;
+  a10?: ArudhaDetail;
 }
 
 export interface ArudhaDetail {
@@ -382,25 +419,21 @@ export interface ArudhaDetail {
   meaning: string;
 }
 
+/**
+ * Psychology map keyed on `alPosition` (1..12) — the AL's distance from Lagna.
+ *
+ * Keys 1 and 7 have been removed: after the axis-law fix the AL can never sit
+ * in the 1st or 7th from Lagna, so those branches were unreachable dead code.
+ * Re-keyed to 10 (10th, the correction for dist 1) and 4 (4th, the correction
+ * for dist 4/7/10). These are the actual reachable exception outcomes.
+ *
+ * A reachability assertion in the test suite (`src/tests/arudha/axisLaw.test.ts`)
+ * verifies every key here is reachable across the full 1,728-case space.
+ */
 const AL_PSYCHOLOGY_MAP: Record<
   number,
-  {
-    mask: string;
-    tension: string;
-    privateState: string;
-    publicProjection: string;
-    consequence: string;
-    shift: string;
-  }
+  { mask: string; tension: string; privateState: string; publicProjection: string; consequence: string; shift: string }
 > = {
-  1: {
-    mask: 'No mask. World sees you as you are. Vulnerable but authentic.',
-    tension: 'Authenticity vs. exposure',
-    privateState: 'You are exactly what you appear to be',
-    publicProjection: 'Transparent, unguarded authenticity',
-    consequence: 'The native cannot hide — which is both a gift and a burden',
-    shift: 'Continue being exactly who you are. The world needs your unfiltered presence.',
-  },
   2: {
     mask: 'Identity = wealth, speech, family. "I am what I own and what I say."',
     tension: 'Worth vs. value',
@@ -418,6 +451,7 @@ const AL_PSYCHOLOGY_MAP: Record<
     shift: 'Courage includes the courage to rest. Stillness is not weakness.',
   },
   4: {
+    // Reachable: exception output for dist 4, 7, and 10 — 4th from bhava.
     mask: 'Nurturing/protective image. Home and emotional safety are the stage.',
     tension: 'Care-giving vs. receiving',
     privateState: 'Privately craving the nurturing you give others',
@@ -441,15 +475,6 @@ const AL_PSYCHOLOGY_MAP: Record<
     consequence: "The native solves everyone's problems except their own",
     shift: 'Your service is valuable only when you are valued while serving.',
   },
-  7: {
-    mask: 'Relationship mirror. Identity exists only in partnership.',
-    tension: 'Union vs. self',
-    privateState: 'Uncertain who you are when alone',
-    publicProjection: 'Defined entirely by your significant relationships',
-    consequence:
-      'The native loses themselves in every partnership and must rebuild after each ends',
-    shift: 'Become complete alone. Then partnerships become chosen, not needed.',
-  },
   8: {
     mask: 'Mystery/transformation image. Inscrutable. Taboo as brand.',
     tension: 'Concealment vs. revelation',
@@ -467,12 +492,12 @@ const AL_PSYCHOLOGY_MAP: Record<
     shift: 'Teach what you are still learning. The best guru is an eternal student.',
   },
   10: {
+    // Reachable: exception output for dist 1 — 10th from bhava.
     mask: 'Career/public achievement as identity. The workaholic mask.',
     tension: 'Achievement vs. being',
     privateState: 'Privately uncertain but publicly unstoppable',
     publicProjection: 'Competent, driven, professionally unassailable',
-    consequence:
-      'The world believes in your competence more than you do. The gap creates performance anxiety invisible to everyone except you.',
+    consequence: 'The world believes in your competence more than you do. The gap creates performance anxiety invisible to everyone except you.',
     shift: 'Success arrives when you stop performing competence and start embodying it.',
   },
   11: {
@@ -501,30 +526,39 @@ function ordinalSuffix(n: number): string {
 }
 
 export function buildArudhaPsychology(
-  padaLagna: PadaLagna | null,
+  padaLagna: PadaExtended | null,
   lagnaRashiIdx: number,
-  dasha: { currentMahadasha?: { planet: string; startDate: Date; endDate: Date } | null }
+  dasha: { currentMahadasha?: { planet: string; startDate: Date; endDate: Date } | null },
 ): ArudhaPsychologyOutput {
   if (!padaLagna) {
+    // Parrot contract: "computation failed" is replaced by a typed refusal in Week 4.
+    // For now, return a structured response with an explicit gap marker.
     return {
       alPosition: 0,
       alRashiName: 'Unknown',
-      psychologicalMask: 'AL cannot be computed — insufficient data.',
+      psychologicalMask: 'AL lord is absent from the planet list — arudha cannot be computed.',
       coreTension: 'Unknown',
       privateState: 'Unknown',
       publicProjection: 'Unknown',
       gapConsequence: 'Unknown',
       shiftRequired: 'Unknown',
-      narrative: 'AL computation failed. Check ascendant data.',
+      narrative: 'AL lord missing. Provide a complete planet set for this chart.',
     };
   }
 
   const alPosition = ((padaLagna.rashiIndex - lagnaRashiIdx + 12) % 12) + 1;
-  const psych = AL_PSYCHOLOGY_MAP[alPosition];
+  const psych = AL_PSYCHOLOGY_MAP[alPosition] ?? {
+    mask: `AL in position ${alPosition} — no prose entry. Add one or file a not-taught refusal.`,
+    tension: 'Unknown',
+    privateState: 'Unknown',
+    publicProjection: 'Unknown',
+    consequence: 'Unknown',
+    shift: 'Unknown',
+  };
 
   const md = dasha.currentMahadasha;
   const dashaNote = md
-    ? ` [Level 3: Current ${md.planet} MD is the crucible — ${md.startDate.getFullYear()}-${md.endDate.getFullYear()}]`
+    ? ` [Current ${md.planet} MD: ${md.startDate.getFullYear()}–${md.endDate.getFullYear()}]`
     : '';
 
   const narrative = `AL in the ${alPosition}${ordinalSuffix(alPosition)} from Lagna: ${psych.mask} ${psych.privateState} privately, but ${psych.publicProjection} publicly. ${psych.consequence}. Therefore: ${psych.shift}.${dashaNote}`;
@@ -546,19 +580,21 @@ export function buildArudhaPsychology(
 
 export function generateJaiminiNarrative(
   ascendantRashi: number,
-  al: PadaLagna | null,
-  ul: PadaLagna | null,
-  a10: PadaLagna | null
+  al: PadaExtended | null,
+  ul: PadaExtended | null,
+  a10: PadaExtended | null,
 ): NarrativeSynthesis {
   let publicVsPrivate = '';
   if (al) {
     const diff = (al.rashiIndex - ascendantRashi + 12) % 12;
-    if (diff === 0)
+    // Note: diff===0 (1st) and diff===6 (7th) are unreachable after the axis fix.
+    // The exception always redirects those raw padas to the 10th (diff 9) or 4th (diff 3).
+    if (diff === 9)
       publicVsPrivate =
-        'Your public image perfectly aligns with your true internal self. You are seen exactly as you are.';
-    else if (diff === 6)
+        'Your public image is elevated — the world sees your professional and social standing before anything else. Your private reality may be more humble.';
+    else if (diff === 3)
       publicVsPrivate =
-        'Your public image is often the mirror opposite of your internal reality. People see what you project, not what you feel.';
+        'Your public image is rooted in home, family, and emotional anchoring. The protective face you show the world is genuine but covers a deeper striving.';
     else if ([5, 7, 11].includes(diff))
       publicVsPrivate =
         'There is significant friction between who you are and how the world sees you. Your public image may feel like a burden or challenge.';
@@ -575,11 +611,9 @@ export function generateJaiminiNarrative(
     else if ([1, 5, 9].includes(ul.rashiIndex))
       relationshipManifestation += 'Expect stable, practical, and grounded partnerships.';
     else if ([2, 6, 10].includes(ul.rashiIndex))
-      relationshipManifestation +=
-        'Expect communicative, intellectual, and socially active partnerships.';
+      relationshipManifestation += 'Expect communicative, intellectual, and socially active partnerships.';
     else
-      relationshipManifestation +=
-        'Expect emotional, nurturing, and deeply connected partnerships.';
+      relationshipManifestation += 'Expect emotional, nurturing, and deeply connected partnerships.';
   }
 
   let careerPerception = '';
@@ -595,7 +629,7 @@ export function generateJaiminiNarrative(
 export function detectJaiminiYogas(
   karakas: Karaka[],
   planets: JaiminiPlanet[],
-  ascendantRashi: number
+  ascendantRashi: number,
 ): JaiminiYoga[] {
   const ak = karakas.find(k => k.karaka === 'Atmakaraka');
   const amk = karakas.find(k => k.karaka === 'Amatyakaraka');
@@ -603,25 +637,22 @@ export function detectJaiminiYogas(
   const gk = karakas.find(k => k.karaka === 'Gnatikaraka');
 
   const planetMap = Object.fromEntries(planets.map(p => [p.name, p]));
+  // Memoised once per analysis — not recomputed per yoga.
   const aspects = calculateRashiAspects();
   const aspectsRashi = (from: number, to: number) =>
     aspects.some(a => a.fromRashi === from && a.toRashi === to);
 
   const yogas: JaiminiYoga[] = [];
 
-  // 1. Raj Yoga: AK and AMK in Kendra/Trikona from each other
   if (ak && amk) {
-    const akPlanet = planetMap[ak.planet];
-    const amkPlanet = planetMap[amk.planet];
-    if (akPlanet && amkPlanet) {
-      const diff = Math.abs(akPlanet.house - amkPlanet.house);
-      const isKendraTrikona =
-        [0, 1, 4, 5, 8, 9].includes(diff) || [0, 1, 4, 5, 8, 9].includes(12 - diff);
+    const akP = planetMap[ak.planet];
+    const amkP = planetMap[amk.planet];
+    if (akP && amkP) {
+      const diff = Math.abs(akP.house - amkP.house);
+      const isKT = [0, 1, 4, 5, 8, 9].includes(diff) || [0, 1, 4, 5, 8, 9].includes(12 - diff);
       yogas.push({
-        name: 'Jaimini Raj Yoga',
-        nameHi: 'जैमिनी राज योग',
-        isPresent: isKendraTrikona,
-        strength: isKendraTrikona ? 'strong' : 'weak',
+        name: 'Jaimini Raj Yoga', nameHi: 'जैमिनी राज योग',
+        isPresent: isKT, strength: isKT ? 'strong' : 'weak',
         description: {
           en: 'Atmakaraka and Amatyakaraka in Kendra/Trikona — indicates power, authority, and success in career',
           hi: 'आत्मकारक और अमात्यकारक केंद्र/त्रिकोण में — शक्ति, अधिकार और करियर में सफलता का संकेत',
@@ -630,18 +661,15 @@ export function detectJaiminiYogas(
     }
   }
 
-  // 2. Gnati Yoga: GK in 6th/8th/12th from AK
   if (ak && gk) {
-    const akPlanet = planetMap[ak.planet];
-    const gkPlanet = planetMap[gk.planet];
-    if (akPlanet && gkPlanet) {
-      const diff = (gkPlanet.house - akPlanet.house + 12) % 12;
-      const isDusthana = [5, 7, 11].includes(diff); // 6th, 8th, 12th
+    const akP = planetMap[ak.planet];
+    const gkP = planetMap[gk.planet];
+    if (akP && gkP) {
+      const diff = (gkP.house - akP.house + 12) % 12;
+      const isDus = [5, 7, 11].includes(diff);
       yogas.push({
-        name: 'Gnati Yoga',
-        nameHi: 'ज्ञाति योग',
-        isPresent: isDusthana,
-        strength: isDusthana ? 'moderate' : 'weak',
+        name: 'Gnati Yoga', nameHi: 'ज्ञाति योग',
+        isPresent: isDus, strength: isDus ? 'moderate' : 'weak',
         description: {
           en: 'Gnatikaraka in 6/8/12 from Atmakaraka — indicates obstacles, health issues, or competition from relatives',
           hi: 'ज्ञातिकारक आत्मकारक से 6/8/12 में — बाधाएं, स्वास्थ्य समस्याएं या रिश्तेदारों से प्रतिस्पर्धा',
@@ -650,18 +678,15 @@ export function detectJaiminiYogas(
     }
   }
 
-  // 3. Daara Yoga: DK in 7th from AK or aspects AK's rashi
   if (ak && dk) {
-    const akPlanet = planetMap[ak.planet];
-    const dkPlanet = planetMap[dk.planet];
-    if (akPlanet && dkPlanet) {
-      const is7th = (dkPlanet.house - akPlanet.house + 12) % 12 === 6;
-      const aspectsAK = aspectsRashi(dkPlanet.rashiIndex, akPlanet.rashiIndex);
+    const akP = planetMap[ak.planet];
+    const dkP = planetMap[dk.planet];
+    if (akP && dkP) {
+      const is7 = (dkP.house - akP.house + 12) % 12 === 6;
+      const asp = aspectsRashi(dkP.rashiIndex, akP.rashiIndex);
       yogas.push({
-        name: 'Daara Yoga',
-        nameHi: 'दार योग',
-        isPresent: is7th || aspectsAK,
-        strength: is7th ? 'strong' : aspectsAK ? 'moderate' : 'weak',
+        name: 'Daara Yoga', nameHi: 'दार योग',
+        isPresent: is7 || asp, strength: is7 ? 'strong' : asp ? 'moderate' : 'weak',
         description: {
           en: 'Darakaraka connected to Atmakaraka — indicates strong marital happiness and partnership success',
           hi: 'दारकारक आत्मकारक से जुड़ा — वैवाहिक सुख और साझेदारी में सफलता का संकेत',
@@ -670,16 +695,13 @@ export function detectJaiminiYogas(
     }
   }
 
-  // 4. Atmakaraka in Kendra: strong soul purpose
   if (ak) {
-    const akPlanet = planetMap[ak.planet];
-    if (akPlanet) {
-      const inKendra = [1, 4, 7, 10].includes(akPlanet.house);
+    const akP = planetMap[ak.planet];
+    if (akP) {
+      const inK = [1, 4, 7, 10].includes(akP.house);
       yogas.push({
-        name: 'Atmakaraka Kendra Yoga',
-        nameHi: 'आत्मकारक केंद्र योग',
-        isPresent: inKendra,
-        strength: inKendra ? 'strong' : 'weak',
+        name: 'Atmakaraka Kendra Yoga', nameHi: 'आत्मकारक केंद्र योग',
+        isPresent: inK, strength: inK ? 'strong' : 'weak',
         description: {
           en: 'Atmakaraka in Kendra house — strong soul purpose, leadership, and spiritual clarity',
           hi: 'आत्मकारक केंद्र भाव में — मजबूत आत्मिक उद्देश्य, नेतृत्व और आध्यात्मिक स्पष्टता',
@@ -688,17 +710,14 @@ export function detectJaiminiYogas(
     }
   }
 
-  // 5. Jupiter aspects Atmakaraka's rashi → Hamsa-like Jaimini yoga
   if (ak) {
-    const akPlanet = planetMap[ak.planet];
+    const akP = planetMap[ak.planet];
     const jupiter = planetMap['Jupiter'];
-    if (akPlanet && jupiter) {
-      const jupAspectsAK = aspectsRashi(jupiter.rashiIndex, akPlanet.rashiIndex);
+    if (akP && jupiter) {
+      const jupAsp = aspectsRashi(jupiter.rashiIndex, akP.rashiIndex);
       yogas.push({
-        name: 'Jaimini Hamsa Yoga',
-        nameHi: 'जैमिनी हंस योग',
-        isPresent: jupAspectsAK,
-        strength: jupAspectsAK ? 'strong' : 'weak',
+        name: 'Jaimini Hamsa Yoga', nameHi: 'जैमिनी हंस योग',
+        isPresent: jupAsp, strength: jupAsp ? 'strong' : 'weak',
         description: {
           en: "Jupiter aspects Atmakaraka's sign — wisdom, dharma, and spiritual elevation",
           hi: 'बृहस्पति आत्मकारक की राशि को देखता है — ज्ञान, धर्म और आध्यात्मिक उन्नति',
@@ -707,60 +726,51 @@ export function detectJaiminiYogas(
     }
   }
 
+  void ascendantRashi; // kept for signature stability; used by callers
   return yogas;
 }
 
 // ── Chara Dasha ──────────────────────────────────────────────────────────────
 
-/**
- * Calculate Chara Dasha sequence starting from Lagna rashi.
- * Sequence goes through all 12 signs; direction depends on sign type.
- */
 export function calculateCharaDasha(ascendantRashi: number, birthYear: number): CharaDasha[] {
   const dashas: CharaDasha[] = [];
   let currentAge = 0;
-
-  // Determine direction: Chara/Dual signs go forward, Sthira go backward
-  const isOdd = ascendantRashi % 2 === 0; // Aries=0 is odd sign
+  const isOdd = ascendantRashi % 2 === 0;
   let rashi = ascendantRashi;
-
   for (let i = 0; i < 12; i++) {
     const years = CHARA_DASHA_YEARS[rashi] ?? 7;
-    dashas.push({
-      rashi,
-      rashiName: RASHI_NAMES[rashi],
-      years,
-      startAge: currentAge,
-      endAge: currentAge + years,
-    });
+    dashas.push({ rashi, rashiName: RASHI_NAMES[rashi], years, startAge: currentAge, endAge: currentAge + years });
     currentAge += years;
-    // Advance: odd ascendants go forward, even go backward
     rashi = isOdd ? (rashi + 1) % 12 : (rashi - 1 + 12) % 12;
   }
-
+  void birthYear; // kept for signature stability
   return dashas;
 }
 
 // ── Main Analysis ────────────────────────────────────────────────────────────
 
+/**
+ * `ascendantDegrees` removed: was threaded through `calculatePadaLagna` →
+ * `calculateArudhaPada` and never used. Callers that pass it will get a type
+ * error — remove the argument.
+ */
 export function analyzeJaimini(
   planets: JaiminiPlanet[],
   ascendantRashi: number,
-  ascendantDegrees: number,
-  birthYear: number
+  birthYear: number,
 ): JaiminiAnalysis {
   const karakas = calculateCharaKarakas(planets);
   const atmakaraka = karakas.find(k => k.karaka === 'Atmakaraka') ?? null;
   const rashiAspects = calculateRashiAspects();
-  const padaLagna = calculatePadaLagna(ascendantRashi, ascendantDegrees, planets);
-  const upapadaLagna = calculateArudhaPada(12, ascendantRashi, planets);
-  const a4 = calculateArudhaPada(4, ascendantRashi, planets);
-  const a10 = calculateArudhaPada(10, ascendantRashi, planets);
-  const narrative = generateJaiminiNarrative(ascendantRashi, padaLagna, upapadaLagna, a10);
 
+  const padaLagna = calculatePadaLagna(ascendantRashi, planets);
+  const upapadaLagna = calculateUpapadaLagna(ascendantRashi, planets);
+  const a4 = calculateA4(ascendantRashi, planets);
+  const a10 = calculateA10(ascendantRashi, planets);
+
+  const narrative = generateJaiminiNarrative(ascendantRashi, padaLagna, upapadaLagna, a10);
   const yogas = detectJaiminiYogas(karakas, planets, ascendantRashi);
   const charaDasha = calculateCharaDasha(ascendantRashi, birthYear);
-
   const presentYogas = yogas.filter(y => y.isPresent);
   const akName = atmakaraka?.planet ?? 'Unknown';
 

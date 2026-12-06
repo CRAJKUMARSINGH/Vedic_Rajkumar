@@ -2,8 +2,8 @@
   "databaseName": "Astrological Chart Database",
   "sourceFile": "ASTROLOGICAL CHART DATABASE FEB 2014-DESKTOP-3RRLJHF.xlsx",
   "createdDate": "2014-02-01",
-  "lastUpdated": "2026-05-26",
-  "totalJataks": 20,
+  "lastUpdated": "2026-12-03",
+  "totalJataks": 21,
   "jataks": [
     {
       "id": "jatak_001",
@@ -354,6 +354,23 @@
       "relationship": "Mother",
       "inExcel": false,
       "notes": "Added for answer-card coverage — CONFIRM dob/time against family record"
+    },
+    {
+      "id": "jatak_021",
+      "name": "Surabhi Sharma",
+      "dateOfBirth": "1999-02-16",
+      "timeOfBirth": "15:15",
+      "placeOfBirth": "Udaipur",
+      "state": "Rajasthan",
+      "country": "India",
+      "coordinates": {
+        "latitude": "24.59°N",
+        "longitude": "73.69°E"
+      },
+      "relationship": "Prospect (Female)",
+      "gender": "Female",
+      "inExcel": false,
+      "notes": "Added manually — 16 February 1999, 3:15 PM, Udaipur, Rajasthan"
     }
   ],
   "metadata": {
