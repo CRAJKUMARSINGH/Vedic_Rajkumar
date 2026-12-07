@@ -33,6 +33,9 @@ export const FEATURE_FLAGS = {
   KP_SYSTEM: 'kp_system',
   ASHTAKAVARGA_V2: 'ashtakavarga_v2',
   NEW_UI: 'new_ui',
+
+  // Arudha surface — owner approved 2026-12-06; flip default then run npm run flags:gen
+  ARUDHA_IMAGE_AXIS: 'arudha_image_axis',
 } as const;
 
 export type FeatureFlag = (typeof FEATURE_FLAGS)[keyof typeof FEATURE_FLAGS];
@@ -50,3 +53,26 @@ export const KILL_SWITCH_FLAGS = {
 } as const;
 
 export type KillSwitchFlag = (typeof KILL_SWITCH_FLAGS)[keyof typeof KILL_SWITCH_FLAGS];
+
+// ── Flag lifecycle metadata ───────────────────────────────────────────────────
+
+/**
+ * Lifecycle record for a feature flag.
+ * `promoteBy` is the target date to flip the flag on in production.
+ * `killBy` is the deadline to delete the flag and its guarded code paths.
+ */
+export interface FeatureFlagMeta {
+  since: string;
+  owner: string;
+  promoteBy: string;
+  killBy: string;
+}
+
+export const FLAG_META: Readonly<Record<string, FeatureFlagMeta>> = {
+  ARUDHA_IMAGE_AXIS: {
+    since: '2026-12-03',
+    owner: 'CRAJKUMARSINGH',
+    promoteBy: '2027-02-01',
+    killBy: '2027-03-01',
+  },
+};
