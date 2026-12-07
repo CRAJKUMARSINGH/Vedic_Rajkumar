@@ -64,6 +64,16 @@
       "adr": "ADR-003"
     }
   ],
+  "coLordVariants": [
+    {
+      "concern": "arudha-pada-co-lord",
+      "canonical": "single",
+      "variant": "nodes",
+      "parameter": "options.coLords in calculateArudhaPada",
+      "note": "Scorpio→Ketu and Aquarius→Rahu when coLords='nodes'; default 'single' preserves history. See docs/adr/ADR-015-arudha-pada-convention.md.",
+      "adr": "ADR-015"
+    }
+  ],
   "singleSource": [
     {
       "concern": "analytics",

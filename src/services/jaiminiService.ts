@@ -93,6 +93,17 @@ export interface PadaExtended {
 /** Backward-compatible alias — callers that only need the core fields. */
 export type PadaLagna = Pick<PadaExtended, 'rashiIndex' | 'rashiName' | 'degrees' | 'meaning'>;
 
+/** Co-lord convention for Scorpio and Aquarius. Default: 'single'. */
+export type CoLordConvention = 'single' | 'nodes';
+
+export interface ArudhaMetrics {
+  planetsInAl: number;
+  planetsIn11thFromAl: number;
+  planetsIn12thFromAl: number;
+  /** (in11 - in12) / max(1, in11 + in12) — range -1..1 */
+  retentionScore: number;
+}
+
 export interface JaiminiYoga {
   name: string;
   nameHi: string;
@@ -127,6 +138,16 @@ export interface JaiminiAnalysis {
   charaDasha: CharaDasha[];
   narrative: NarrativeSynthesis;
   summary: { en: string; hi: string };
+  /** All 12 Arudha Padas — index 0 = house 1, index 11 = house 12. */
+  arudhaPadas: readonly PadaExtended[];
+  /** Planet count per sign (0..11) in the natal chart. */
+  arudhaChart: readonly number[];
+  /** Retention and occupancy metrics derived from the AL sign. */
+  arudhaMetrics: ArudhaMetrics;
+  /** Rashi aspects whose `toRashi` equals the AL sign index. */
+  arudhaDrishti: RashiAspect[];
+  /** Graha Arudhas for the seven karaka-eligible planets. */
+  grahaArudhas: Record<string, PadaExtended | null>;
 }
 
 // ── Constants ────────────────────────────────────────────────────────────────
@@ -291,6 +312,16 @@ export function calculateRashiAspects(): RashiAspect[] {
 // ── Arudha Pada Calculation ──────────────────────────────────────────────────
 
 /**
+ * Module-scope memoisation of the Jaimini aspect table.
+ * `calculateRashiAspects()` is a pure function that always returns the same
+ * 132 pairs. Computing it once at module load removes the per-call overhead
+ * in `detectJaiminiYogas` (and anywhere else that reads the table).
+ * The public `calculateRashiAspects()` function remains exported and unchanged —
+ * callers who want a fresh array can still call it.
+ */
+const RASHI_ASPECTS_CACHE: readonly RashiAspect[] = calculateRashiAspects();
+
+/**
  * Calculate the Arudha Pada for any bhava.
  *
  * Returns `Result<PadaExtended, AppError>` — never null, never throws on
@@ -307,13 +338,21 @@ export function calculateArudhaPada(
   houseNumber: number,
   ascendantRashi: number,
   planets: JaiminiPlanet[],
+  options?: { coLords?: CoLordConvention },
 ): Result<PadaExtended, AppError> {
   if (houseNumber < 1 || houseNumber > 12 || !Number.isInteger(houseNumber)) {
     return err({ code: 'E_HOUSE_RANGE', message: `houseNumber must be 1..12, got ${houseNumber}`, path: ['houseNumber'] });
   }
 
+  // Co-lord override: when 'nodes', Scorpio(7)→Ketu and Aquarius(10)→Rahu.
+  const coLordConvention = options?.coLords ?? 'single';
+  const lordMap: Readonly<Record<number, string>> =
+    coLordConvention === 'nodes'
+      ? { ...RASHI_LORDS, 7: 'Ketu', 10: 'Rahu' }
+      : RASHI_LORDS;
+
   const targetRashi = (ascendantRashi + houseNumber - 1) % 12;
-  const lordName = RASHI_LORDS[targetRashi];
+  const lordName = lordMap[targetRashi];
   const lordPlanet = planets.find(p => p.name === lordName);
 
   if (!lordPlanet) {
@@ -374,6 +413,101 @@ export function calculateA4(ascendantRashi: number, planets: JaiminiPlanet[]): P
 export function calculateA10(ascendantRashi: number, planets: JaiminiPlanet[]): PadaExtended | null {
   const r = calculateArudhaPada(10, ascendantRashi, planets);
   return r.ok ? r.value : null;
+}
+
+// ── New pada wrappers for A2, A3, A5–A9, A11 (Task 2.1) ─────────────────────
+
+export function calculateA2(ascendantRashi: number, planets: JaiminiPlanet[]): PadaExtended | null {
+  const r = calculateArudhaPada(2, ascendantRashi, planets);
+  return r.ok ? r.value : null;
+}
+
+export function calculateA3(ascendantRashi: number, planets: JaiminiPlanet[]): PadaExtended | null {
+  const r = calculateArudhaPada(3, ascendantRashi, planets);
+  return r.ok ? r.value : null;
+}
+
+export function calculateA5(ascendantRashi: number, planets: JaiminiPlanet[]): PadaExtended | null {
+  const r = calculateArudhaPada(5, ascendantRashi, planets);
+  return r.ok ? r.value : null;
+}
+
+export function calculateA6(ascendantRashi: number, planets: JaiminiPlanet[]): PadaExtended | null {
+  const r = calculateArudhaPada(6, ascendantRashi, planets);
+  return r.ok ? r.value : null;
+}
+
+export function calculateA7(ascendantRashi: number, planets: JaiminiPlanet[]): PadaExtended | null {
+  const r = calculateArudhaPada(7, ascendantRashi, planets);
+  return r.ok ? r.value : null;
+}
+
+export function calculateA8(ascendantRashi: number, planets: JaiminiPlanet[]): PadaExtended | null {
+  const r = calculateArudhaPada(8, ascendantRashi, planets);
+  return r.ok ? r.value : null;
+}
+
+export function calculateA9(ascendantRashi: number, planets: JaiminiPlanet[]): PadaExtended | null {
+  const r = calculateArudhaPada(9, ascendantRashi, planets);
+  return r.ok ? r.value : null;
+}
+
+export function calculateA11(ascendantRashi: number, planets: JaiminiPlanet[]): PadaExtended | null {
+  const r = calculateArudhaPada(11, ascendantRashi, planets);
+  return r.ok ? r.value : null;
+}
+
+// ── Arudha Metrics (Task 2.2) ─────────────────────────────────────────────────
+
+/**
+ * Computes occupancy counts for the AL sign and its 11th/12th neighbours,
+ * plus the retention score which is the principal wealth signal.
+ *
+ * retentionScore = (in11 − in12) / max(1, in11 + in12)
+ * Range: −1 (all planets in 12th, outflow) .. +1 (all in 11th, inflow).
+ */
+export function buildArudhaMetrics(al: PadaExtended, planets: JaiminiPlanet[]): ArudhaMetrics {
+  const alSign = al.rashiIndex;
+  const sign11 = (alSign + 10) % 12; // 11th from AL (count 1 from AL = AL itself, +10 steps)
+  const sign12 = (alSign + 11) % 12; // 12th from AL
+  const inAl = planets.filter(p => p.rashiIndex === alSign).length;
+  const in11 = planets.filter(p => p.rashiIndex === sign11).length;
+  const in12 = planets.filter(p => p.rashiIndex === sign12).length;
+  const retentionScore = (in11 - in12) / Math.max(1, in11 + in12);
+  return { planetsInAl: inAl, planetsIn11thFromAl: in11, planetsIn12thFromAl: in12, retentionScore };
+}
+
+// ── Graha Arudhas (Task 2.4) ──────────────────────────────────────────────────
+
+const KARAKA_PLANETS_LIST = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as const;
+
+/**
+ * Compute Graha Arudhas for all seven karaka-eligible planets.
+ *
+ * Each planet's own sign is treated as the bhava. The planet's current
+ * rashiIndex is its lord placement (a planet lords its own sign). The
+ * houseNumber is derived as the sign's distance from the ascendant. This
+ * reuses `calculateArudhaPada` exactly, so the axis law applies automatically.
+ */
+export function buildGrahaArudhas(
+  ascendantRashi: number,
+  planets: JaiminiPlanet[],
+): Record<string, PadaExtended | null> {
+  const result: Record<string, PadaExtended | null> = {};
+  for (const planetName of KARAKA_PLANETS_LIST) {
+    const planet = planets.find(p => p.name === planetName);
+    if (!planet) {
+      result[planetName] = null;
+      continue;
+    }
+    // The planet's own sign is the bhava. Its current rashiIndex is the lord placement.
+    // houseNumber = sign's position from ascendant (1-based inclusive distance).
+    const targetSign = planet.rashiIndex; // planet's own sign = bhava
+    const houseNumber = ((targetSign - ascendantRashi + 12) % 12) + 1;
+    const r = calculateArudhaPada(houseNumber, ascendantRashi, planets);
+    result[planetName] = r.ok ? r.value : null;
+  }
+  return result;
 }
 
 // ── Arudha Forecast ──────────────────────────────────────────────────────────
@@ -637,8 +771,8 @@ export function detectJaiminiYogas(
   const gk = karakas.find(k => k.karaka === 'Gnatikaraka');
 
   const planetMap = Object.fromEntries(planets.map(p => [p.name, p]));
-  // Memoised once per analysis — not recomputed per yoga.
-  const aspects = calculateRashiAspects();
+  // Reads from the module-scope cache — not recomputed per yoga call.
+  const aspects = RASHI_ASPECTS_CACHE;
   const aspectsRashi = (from: number, to: number) =>
     aspects.some(a => a.fromRashi === from && a.toRashi === to);
 
@@ -761,12 +895,38 @@ export function analyzeJaimini(
 ): JaiminiAnalysis {
   const karakas = calculateCharaKarakas(planets);
   const atmakaraka = karakas.find(k => k.karaka === 'Atmakaraka') ?? null;
-  const rashiAspects = calculateRashiAspects();
+  const rashiAspects = [...RASHI_ASPECTS_CACHE];
 
   const padaLagna = calculatePadaLagna(ascendantRashi, planets);
   const upapadaLagna = calculateUpapadaLagna(ascendantRashi, planets);
   const a4 = calculateA4(ascendantRashi, planets);
   const a10 = calculateA10(ascendantRashi, planets);
+
+  // Full 12-pada array (index 0 = house 1, index 11 = house 12)
+  const errorPada: PadaExtended = {
+    rashiIndex: 0, rashiName: 'Unknown', degrees: null,
+    meaning: { en: 'Error', hi: 'त्रुटि' },
+    dist: 0, rawPada: 0, exceptionApplied: false,
+    convention: 'jaimini-arudha-v3-four-distance',
+  };
+  const arudhaPadas: PadaExtended[] = [];
+  for (let h = 1; h <= 12; h++) {
+    const r = calculateArudhaPada(h, ascendantRashi, planets);
+    arudhaPadas.push(r.ok ? r.value : errorPada);
+  }
+
+  // Count planets per sign (0..11)
+  const arudhaChartArr: number[] = Array(12).fill(0) as number[];
+  for (const p of planets) arudhaChartArr[p.rashiIndex]++;
+
+  // Metrics, drishti, graha arudhas
+  const arudhaMetrics: ArudhaMetrics = padaLagna
+    ? buildArudhaMetrics(padaLagna, planets)
+    : { planetsInAl: 0, planetsIn11thFromAl: 0, planetsIn12thFromAl: 0, retentionScore: 0 };
+  const arudhaDrishti: RashiAspect[] = padaLagna
+    ? RASHI_ASPECTS_CACHE.filter(a => a.toRashi === padaLagna.rashiIndex)
+    : [];
+  const grahaArudhas = buildGrahaArudhas(ascendantRashi, planets);
 
   const narrative = generateJaiminiNarrative(ascendantRashi, padaLagna, upapadaLagna, a10);
   const yogas = detectJaiminiYogas(karakas, planets, ascendantRashi);
@@ -789,5 +949,10 @@ export function analyzeJaimini(
       en: `Atmakaraka is ${akName} — your soul's primary significator. ${presentYogas.length} Jaimini yoga${presentYogas.length !== 1 ? 's' : ''} active. Arudha Lagna in ${padaLagna?.rashiName ?? 'Unknown'}.`,
       hi: `आत्मकारक ${akName} है — आपकी आत्मा का प्राथमिक कारक। ${presentYogas.length} जैमिनी योग सक्रिय। आरूढ लग्न ${padaLagna ? RASHI_NAMES_HI[padaLagna.rashiIndex] : 'अज्ञात'} में।`,
     },
+    arudhaPadas,
+    arudhaChart: arudhaChartArr,
+    arudhaMetrics,
+    arudhaDrishti,
+    grahaArudhas,
   };
 }

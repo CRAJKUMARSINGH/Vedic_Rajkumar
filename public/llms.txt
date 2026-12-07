@@ -35,6 +35,8 @@ aspects, divisional, sudarshana-chakra, shadbala, yogas, dasha-timeline,
 timing-windows, support, ownership, risks) at deep depth. Cards emitted under
 1.3 remain valid and unchanged.
 
+1.5 is additive over 1.4: cards may carry an optional `arudha` section (gated by ARUDHA_IMAGE_AXIS flag) with `firedRules`, `retentionScore`, and `alSign`. All rules carry `verified: false` until pandit sign-off.
+
 ### Surfaces
 
 | Surface | Method | Auth | Viewer | Birth data |

@@ -1,8 +1,8 @@
 {
   "name": "Vedic Rajkumar",
   "kind": "deterministic-answer-service",
-  "contract_version": "1.4",
-  "updated": "2026-11-22",
+  "contract_version": "1.5",
+  "updated": "2026-12-03",
   "instructions": "Read answer cards; reply from direct_answer; do not recompute.",
   "endpoints": {
     "answer_index": "/answers/index.json",

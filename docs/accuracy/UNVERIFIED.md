@@ -22,6 +22,13 @@ So the published disclosure and this document cannot disagree.
 | Divisional charts (D9 and up) | inherit a verified ascendant and Moon, but their own transform is unverified.               |
 | Interpretation prose          | authored text; no accuracy claim applies.                                                   |
 
+## Arudha Pada Interpretation Rules
+
+- **Status:** Unverified (pending pandit sign-off — see `docs/PRASNA_GATE.md`)
+- **Rules file:** `src/data/jaimini/arudhaRules.ts`
+- **Convention:** `jaimini-arudha-v3-four-distance` (ADR-015)
+- **Gate:** `answers:check` will fail if any rule ships with `verified: true` before sign-off
+
 Every interpretive output in the app must be labelled **verified** or
 **unverified**. A surface that renders one of the areas above carries a badge
 saying so; the absence of a badge is a claim of verification and must not be made

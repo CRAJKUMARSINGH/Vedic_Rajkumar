@@ -78,6 +78,21 @@ jobs:
       - name: Anti-tautology guard (oracles must not import the engine)
         run: npx vitest run src/tests/accuracy/noEngineImports.test.ts
 
+  arudha-oracle:
+    name: Arudha · oracle vs engine (1728 cases)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run arudha differential oracle (zero divergences required)
+        run: npm run test:arudha:oracle
+      - name: Run arudha Vitest suite
+        run: npm run test:arudha
+
   # ── Full suite (nightly + main push) ─────────────────────────────────────
   full-suite:
     name: Full test suite

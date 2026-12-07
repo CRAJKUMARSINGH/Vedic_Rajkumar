@@ -9,9 +9,20 @@ import EnhancedLanguageToggle from '@/components/EnhancedLanguageToggle';
 import { type SupportedLanguage } from '@/services/multiLanguageService';
 import { useChartCalculation, type BirthInput } from '@/hooks/useChartCalculation';
 import { SEO } from '@/components/SEO';
+import { resolveBirthTimezone } from '@/lib/birthTimezone';
+import { analyzeJaimini } from '@/services/jaiminiService';
+import { buildArudhaFacts } from '@/services/answerCard/arudhaFacts';
+import { useFeature } from '@/features/flags/useFeature';
+import { FEATURE_FLAGS } from '@/features/flags/config';
 
 const JaiminiCard = lazy(() => import('@/components/JaiminiCard'));
 const DarkModeToggle = lazy(() => import('@/components/DarkModeToggle'));
+const ArudhaChartSection = lazy(() => import('@/features/charts/components/ArudhaChartSection'));
+const ArudhaRulesSection = lazy(() =>
+  import('@/features/charts/components/ArudhaRulesSection').then((m) => ({
+    default: m.ArudhaRulesSection,
+  }))
+);
 
 const Loader = () => (
   <div className="flex items-center justify-center p-8">
@@ -19,13 +30,13 @@ const Loader = () => (
   </div>
 );
 
-const parseCoords = (location: string): { lat: number; lon: number } => {
+const parseCoords = (location: string): { lat: number; lon: number } | null => {
   const m = location.match(/\(([^,]+),\s*([^)]+)\)/);
   if (m) {
     const lat = parseFloat(m[1]), lon = parseFloat(m[2]);
-    if (!isNaN(lat) && !isNaN(lon)) return { lat, lon };
+    if (Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lon) && Math.abs(lon) <= 180) return { lat, lon };
   }
-  return { lat: 23.0, lon: 72.0 };
+  return null;
 };
 
 const JaiminiPage = () => {
@@ -33,13 +44,19 @@ const JaiminiPage = () => {
   const [rawBirth, setRawBirth] = useState<{ date: string; time: string; location: string } | null>(null);
   const [birthInput, setBirthInput] = useState<BirthInput | null>(null);
 
+  const [locationRequired, setLocationRequired] = useState(false);
   const { data: chart, isCalculating } = useChartCalculation(birthInput);
 
   const isHi = lang === 'hi';
   const hiLang = (isHi ? 'hi' : 'en') as 'en' | 'hi';
 
-  const handleSubmit = (data: { date: string; time: string; location: string }) => {
-    const coords = parseCoords(data.location);
+  // Feature flag: arudha chart section (stays false until Wave 6 promotion)
+  const { enabled: isArudhaEnabled } = useFeature(FEATURE_FLAGS.ARUDHA_IMAGE_AXIS);
+
+  const handleSubmit = (data: { date: string; time: string; location: string; coordinates?: { lat: number; lon: number } }) => {
+    const coords = data.coordinates ?? parseCoords(data.location);
+    setLocationRequired(!coords);
+    if (!coords) return;
     setRawBirth(data);
     setBirthInput({ date: data.date, time: data.time, lat: coords.lat, lon: coords.lon });
   };
@@ -47,7 +64,15 @@ const JaiminiPage = () => {
   const planets = chart.planetaryPositions?.planets ?? null;
   const ascendantRashi = chart.ascendant?.ascendant.rashiIndex ?? 0;
   const ascendantDegrees = chart.ascendant?.ascendant.degrees ?? 0;
+  const birthTimeZone = rawBirth ? resolveBirthTimezone(rawBirth) : null;
   const birthYear = rawBirth ? new Date(rawBirth.date).getFullYear() : new Date().getFullYear();
+
+  // Derive arudha analysis when flag is on and planets are available
+  const arudhaAnalysis =
+    isArudhaEnabled && planets && !isCalculating
+      ? analyzeJaimini(planets, ascendantRashi, ascendantDegrees, birthYear)
+      : null;
+  const arudhaFacts = arudhaAnalysis ? buildArudhaFacts(arudhaAnalysis) : null;
 
   return (
     <>
@@ -104,6 +129,9 @@ const JaiminiPage = () => {
                 {isHi ? 'जैमिनी विश्लेषण के लिए अपना जन्म विवरण दर्ज करें' : 'Enter your birth details for Jaimini analysis'}
               </p>
               <EnhancedBirthInputForm lang={hiLang} onSubmit={handleSubmit} />
+              {locationRequired && <p role="alert" className="mt-2 text-sm text-destructive">
+                {isHi ? 'जन्मस्थान के निर्देशांक पाने के लिए सूची से स्थान चुनें।' : 'Select a birthplace from the suggestions to confirm its coordinates.'}
+              </p>}
             </div>
           ) : (
             <div className="space-y-4">
@@ -128,7 +156,7 @@ const JaiminiPage = () => {
                 </div>
               )}
 
-              {planets && !isCalculating && (
+              {planets && chart.ascendant && !isCalculating && (
                 <Suspense fallback={<Loader />}>
                   <JaiminiCard
                     planets={planets.map(p => ({
@@ -140,8 +168,21 @@ const JaiminiPage = () => {
                     ascendantRashi={ascendantRashi}
                     ascendantDegrees={ascendantDegrees}
                     birthYear={birthYear}
+                    forecastTimeZoneResolved={!!birthTimeZone && !birthTimeZone.label.includes('approx')}
                     lang={hiLang}
                   />
+                </Suspense>
+              )}
+
+              {isArudhaEnabled && arudhaAnalysis && !isCalculating && (
+                <Suspense fallback={<div className="animate-pulse h-32 bg-amber-50 rounded" />}>
+                  <ArudhaChartSection analysis={arudhaAnalysis} lang={hiLang} />
+                </Suspense>
+              )}
+
+              {isArudhaEnabled && arudhaFacts && !isCalculating && (
+                <Suspense fallback={<div className="animate-pulse h-16 bg-amber-50 rounded" />}>
+                  <ArudhaRulesSection facts={arudhaFacts} lang={hiLang} />
                 </Suspense>
               )}
             </div>

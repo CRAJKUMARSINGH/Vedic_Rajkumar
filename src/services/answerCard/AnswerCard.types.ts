@@ -51,8 +51,13 @@ export const DEFAULT_LANG: Lang = 'hi';
  * riding in `composed.sections` (computed positions, aspects, divisional,
  * sudarshana-chakra, shadbala, dasha timeline, timing windows, support,
  * ownership form, risks). No field removed or renamed.
+ *
+ * 1.5 — additive: cards may carry an optional `arudha` section (gated by
+ * ARUDHA_IMAGE_AXIS flag) with `firedRules`, `retentionScore`, and `alSign`.
+ * All rules carry `verified: false` until pandit sign-off. No field removed
+ * or renamed; a 1.4 reader ignores the new section.
  */
-export const ANSWER_CONTRACT_VERSION = '1.4';
+export const ANSWER_CONTRACT_VERSION = '1.5';
 
 /** 1:1 from the engine's VerdictType — no meaning invented. */
 export const BAND_FROM_VERDICT: Record<VerdictType, Band> = {
