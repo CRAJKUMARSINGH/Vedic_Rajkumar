@@ -10,3 +10,6 @@
 ### [2026-12-07T01:26:58+00:00] — k6 smoke FAILED
 - Target: <unresolved>
 - Artifact: k6-smoke (run 47729090152)
+### [2026-12-08T06:31:39+00:00] — k6 smoke FAILED
+- Target: <unresolved>
+- Artifact: k6-smoke (run 48002933954)
