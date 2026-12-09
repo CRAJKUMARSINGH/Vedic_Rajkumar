@@ -2,7 +2,7 @@
   "card_version": "1.0",
   "generated_at": "2026-10-24T00:00:00.000Z",
   "contract": "Read the card, reply from direct_answer, do not recompute.",
-  "contract_version": "1.4",
+  "contract_version": "1.5",
   "languages": [
     "hi",
     "en"
@@ -452,13 +452,9 @@
       }
     },
     {
-      "name": "Premlata Jain",
-      "aliases": [
-        "Premlata",
-        "Premlataji",
-        "Mummy Jain"
-      ],
-      "slug": "premlata-jain",
+      "name": "Surabhi Sharma",
+      "aliases": [],
+      "slug": "surabhi-sharma",
       "topics": [
         "health",
         "house_construction",
@@ -467,15 +463,15 @@
         "finance",
         "business"
       ],
-      "card": "premlata-jain/_all.json",
-      "text": "premlata-jain/_all.md",
+      "card": "surabhi-sharma/_all.json",
+      "text": "surabhi-sharma/_all.md",
       "cards": {
-        "hi": "premlata-jain/_all.hi.json",
-        "en": "premlata-jain/_all.en.json"
+        "hi": "surabhi-sharma/_all.hi.json",
+        "en": "surabhi-sharma/_all.en.json"
       },
       "texts": {
-        "hi": "premlata-jain/_all.hi.md",
-        "en": "premlata-jain/_all.en.md"
+        "hi": "surabhi-sharma/_all.hi.md",
+        "en": "surabhi-sharma/_all.en.md"
       }
     }
   ]
