@@ -109,6 +109,8 @@ const CommunityPage            = lazy(() => import('@/pages/CommunityPage'));
 // ─── Infra / User pages ───────────────────────────────────────────────────────
 const IndexPage       = lazy(() => import('@/pages/Index'));
 const MyReadingsPage  = lazy(() => import('@/pages/MyReadingsPage'));
+const ExpertReadingsPage = lazy(() => import('@/pages/expertReadings/ExpertReadingsPage'));
+const ExpertArticlePage  = lazy(() => import('@/pages/expertReadings/ExpertArticlePage'));
 const FeedbackPage    = lazy(() => import('@/pages/FeedbackPage'));
 const PricingPage     = lazy(() => import('@/pages/PricingPage'));
 const AllFeaturesPage = lazy(() => import('@/pages/AllFeaturesPage'));
@@ -208,6 +210,10 @@ export const routes: RouteConfig[] = [
 
   // ── Infra / User ─────────────────────────────────────────────────────────────
   { path: '/my-readings',         element: <ProtectedRoute><MyReadingsPage /></ProtectedRoute> },
+
+  // ── Expert Readings (public, editorially curated) ──────────────────────────
+  { path: '/expert-readings',          element: <ExpertReadingsPage /> },
+  { path: '/expert-readings/:slug',    element: <ExpertArticlePage /> },
   { path: '/feedback',            element: <FeedbackPage /> },
   { path: '/beta',                element: <BetaRedeemPage /> },
   { path: '/pricing',             element: <PricingPage /> },

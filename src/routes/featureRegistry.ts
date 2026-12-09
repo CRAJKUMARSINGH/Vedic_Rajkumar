@@ -861,6 +861,17 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     category: 'platform',
   },
   {
+    path: '/expert-readings',
+    label: 'Expert Readings',
+    labelHi: 'विशेषज्ञ रीडिंग',
+    description: 'Curated readings of classical Jyotish rules, re-tested against the engine',
+    descriptionHi: 'शास्त्रीय ज्योतिष नियमों की चयनित रीडिंग, इंजन पर पुनः परीक्षित',
+    icon: '📜',
+    category: 'platform',
+    badge: 'New',
+    isNew: true,
+  },
+  {
     path: '/enterprise',
     label: 'Enterprise',
     labelHi: 'एंटरप्राइज',
