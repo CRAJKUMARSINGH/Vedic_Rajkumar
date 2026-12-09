@@ -123,8 +123,8 @@
         "longitude": "72.58°E"
       },
       "relationship": "Wife",
-      "moonRashi": "Taurus (वृषभ)",
-      "moonRashiIndex": 1,
+      "moonRashi": "Virgo (कन्या)",
+      "moonRashiIndex": 5,
       "inExcel": true,
       "excelRow": 9,
       "notes": "Excel serial 0.24305 = 05:50"
@@ -290,9 +290,9 @@
         "longitude": "78.59°E"
       },
       "relationship": "Prospect (Male)",
-      "nakshatra": "Swati",
-      "moonRashi": "Libra (तुला)",
-      "moonRashiIndex": 6,
+      "nakshatra": "Revati",
+      "moonRashi": "Pisces (मीन)",
+      "moonRashiIndex": 11,
       "inExcel": false,
       "notes": "Marriage matching prospect – 2026"
     },
@@ -309,9 +309,9 @@
         "longitude": "78.08°E"
       },
       "relationship": "Prospect (Female) – Girl01",
-      "nakshatra": "Pushya",
-      "moonRashi": "Cancer (कर्क)",
-      "moonRashiIndex": 3,
+      "nakshatra": "Mula",
+      "moonRashi": "Sagittarius (धनु)",
+      "moonRashiIndex": 8,
       "inExcel": false,
       "notes": "Match prospect for Arpit – expected ~24/36"
     },
@@ -328,9 +328,9 @@
         "longitude": "75.83°E"
       },
       "relationship": "Prospect (Female) – Girl02",
-      "nakshatra": "Mrigashirsha",
-      "moonRashi": "Gemini (मिथुन)",
-      "moonRashiIndex": 2,
+      "nakshatra": "Chitra",
+      "moonRashi": "Virgo (कन्या)",
+      "moonRashiIndex": 5,
       "inExcel": false,
       "notes": "Match prospect for Arpit – expected ~27/36"
     },

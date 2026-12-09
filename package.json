@@ -33,6 +33,7 @@
     "test:accuracy:moon": "vitest run src/tests/accuracy/moonFlipAudit.test.ts --reporter=verbose",
     "moon:audit": "npm run test:accuracy:moon",
     "moon:verify": "vitest run src/tests/moonSeries.test.ts src/tests/moonWiring.test.ts",
+    "test:accuracy:stored-moon": "vitest run src/tests/accuracy/storedMoonIntegrity.test.ts --reporter=verbose",
     "accuracy:golden": "node scripts/accuracy-golden.mjs",
     "accuracy:golden:varga": "node tools/accuracy/gen-varga-golden.mjs",
     "accuracy:shadbala-golden": "node scripts/accuracy-shadbala-golden.mjs",
