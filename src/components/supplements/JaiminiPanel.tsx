@@ -193,7 +193,6 @@ function PadaCard({
               {RASHI_SYMBOLS[pada.rashiIndex]} {pada.rashiName}
             </span>
             <span className="text-slate-500">{SIGN_TYPE[pada.rashiIndex]}</span>
-            {pada.degrees > 0 && <span>{pada.degrees.toFixed(2)}°</span>}
           </div>
         </div>
         <span className="text-slate-600 text-xs shrink-0">{expanded ? '▾' : '▸'}</span>

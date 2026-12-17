@@ -41,6 +41,7 @@ import { resolveBirthTimezone } from '@/lib/birthTimezone';
 import { setBirthTimezone } from '@/hooks/use-birth-timezone';
 import { BirthTimezoneChip } from '@/components/BirthTimezoneChip';
 import { DATE_INPUT_FORMAT_HINT } from '@/lib/dateValidation';
+import { generateShareCard } from '@/lib/shareCard';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -166,8 +167,10 @@ export default function BirthChartPage() {
   const [error, setError] = useState<string | null>(null);
   const [lang, setLang] = useState<SupportedLanguage>('en');
   const [copied, setCopied] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [selectedProfileId, setSelectedProfileId] = useState<string | undefined>();
   const resultRef = useRef<HTMLDivElement>(null);
+  const shareSvgRef = useRef<SVGSVGElement>(null);
 
   const isHi = lang === 'hi';
 
@@ -257,6 +260,42 @@ export default function BirthChartPage() {
     await navigator.clipboard.writeText(summary);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
+  };
+
+  const handleShare = async () => {
+    if (!result || !shareSvgRef.current) return;
+    setSharing(true);
+    try {
+      const nakshatraName =
+        result.planets.find((p) => p.planet === 'Moon')?.nakshatra ?? '—';
+      const blob = await generateShareCard({
+        chartSvgElement: shareSvgRef.current,
+        name: result.birthData.name,
+        nakshatraName,
+        format: 'whatsapp',
+        lang: isHi ? 'hi' : 'en',
+      });
+      const file = new File([blob], 'chart.png', { type: 'image/png' });
+      const canWebShare =
+        typeof navigator !== 'undefined' &&
+        typeof navigator.share === 'function' &&
+        typeof navigator.canShare === 'function' &&
+        navigator.canShare({ files: [file] });
+      if (canWebShare) {
+        await navigator.share({ files: [file], title: 'Birth Chart' });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `birth-chart-${result.birthData.name || 'chart'}.png`;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+    } catch (err) {
+      console.error('Share card generation failed:', err);
+    } finally {
+      setSharing(false);
+    }
   };
 
   // ─── Render ─────────────────────────────────────────────────────────────────
@@ -576,6 +615,38 @@ export default function BirthChartPage() {
 
                 <PlanetTable result={result} isHi={isHi} />
 
+                {/* Off-screen SVG surface serialised by the share-card generator */}
+                <svg
+                  ref={shareSvgRef}
+                  xmlns="http://www.w3.org/2000/svg"
+                  width={800}
+                  height={744}
+                  viewBox="0 0 800 744"
+                  className="sr-only absolute h-0 w-0 overflow-hidden"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <rect width="800" height="744" fill="#0d1117" />
+                  <text x="400" y="64" textAnchor="middle" fill="#e8d5b7" fontSize="34" fontFamily="sans-serif">
+                    {result.birthData.name}
+                  </text>
+                  <text x="400" y="104" textAnchor="middle" fill="#94a3b8" fontSize="20" fontFamily="sans-serif">
+                    {`Ayanamsa ${result.ayanamsaValue.toFixed(3)}° · ${result.houseSystem}`}
+                  </text>
+                  {result.planets.slice(0, 12).map((p, i) => (
+                    <text
+                      key={p.planet}
+                      x="60"
+                      y={170 + i * 42}
+                      fill="#e2e8f0"
+                      fontSize="22"
+                      fontFamily="sans-serif"
+                    >
+                      {`${p.planet} · ${p.sign} · House ${p.house} · ${p.nakshatra}`}
+                    </text>
+                  ))}
+                </svg>
+
                 <div className="flex flex-wrap justify-end gap-2">
                   <Button
                     variant="outline"
@@ -594,6 +665,17 @@ export default function BirthChartPage() {
                     {copied
                       ? (isHi ? 'कॉपी हुआ' : 'Copied')
                       : (isHi ? 'कॉपी / शेयर' : 'Copy / Share')}
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={() => void handleShare()}
+                    disabled={sharing}
+                    className="gap-2"
+                  >
+                    <Share2 className="w-4 h-4" />
+                    {sharing
+                      ? (isHi ? 'बना रहा है…' : 'Generating…')
+                      : (isHi ? 'इमेज शेयर करें' : 'Share Image')}
                   </Button>
                 </div>
 

@@ -1,0 +1,158 @@
+What was actually broken on Netlify
+
+I cloned CRAJKUMARSINGH/Vedic_Rajkumar at e72715b, installed it, and ran the exact command from your netlify.toml — npm run accuracy:publish && npm run answers:emit && npm run answers:html && npm run build. Three independent failures, each of which alone stops a deploy:
+
+| # | Failure | Evidence from my run |
+|---|---|---|
+| 1 | npm ci rejects the lockfile | npm error code EUSAGE … Missing: picomatch@4.0.7 from lock file, Missing: @netlify/blobs@10.7.13, @netlify/dev-utils@5.0.0, @netlify/otel@6.0.6 — 19 missing entries |
+| 2 | answers:html exits 1 on orphan prerender pages | 2 problem(s): public/a/pankaj-jain.en.html: orphan page (no matching corpus entry) (+ .html) |
+| 3 | vite build dies at the V8 heap limit | ✓ 4342 modules transformed. → FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory → Aborted (core dumped), exit 134 |
+
+1 — Lockfile out of sync with the netlify-cli tree
+
+package.json lists netlify-cli in devDependencies; its transitive graph grew but package-lock.json was never regenerated. npm install silently rewrites the lock so it looks fine locally, while npm ci — what Netlify's build image uses — hard-fails. The patch carries the regenerated lockfile: 343 lines added, 0 removed, so no resolved version changed, only the missing @netlify/ / @opentelemetry/ / picomatch entries.
+
+2 — Two orphan pages that are no longer in the corpus
+
+public/answers/ now holds 21 cards and none is pankaj-jain, but public/a/pankaj-jain.html and .en.html are still committed from an earlier run. scripts/prerenderAnswers.mjs:265 does if (problems.length || …) process.exit(1), so && short-circuits and vite build never runs. This one is deterministic — it fails on every deploy regardless of machine size. Fix: delete the two files; they were already 404s in practice since the /a/:slug redirect points at a page with no card behind it.
+
+All done and verified end-to-end — the complete patch package is here: vedic-netlify-fix.zip → https://www.genspark.ai/api/files/s/xQVCseVl (opening/downloading this ZIP file requires Genspark Plus: https://www.genspark.ai/pricing?fromurl=export_wall)
+
+I cloned your repo at e72715b, ran the exact command from your netlify.toml, reproduced all three Netlify failures locally, fixed each one, verified the full chain passes, and packaged everything into one zip.
+
+1. What was actually broken on Netlify (reproduced locally)
+
+Your build command npm run accuracy:publish && npm run answers:emit && npm run answers:html && npm run build hit three independent failures, any one of which alone stops a deploy:
+
+| # | Failure | Evidence from my reproduction |
+|---|---|---|
+| 1 | npm ci rejects the lockfile | npm error code EUSAGE … Missing: picomatch@4.0.7 from lock file, Missing: @netlify/blobs@10.7.13, @netlify/dev-utils@5.0.0, @netlify/otel@6.0.6 … — 19 missing entries |
+| 2 | answers:html exits 1 on orphan prerender pages | 2 problem(s): public/a/pankaj-jain.en.html: orphan page (no matching corpus entry) (+ .html) |
+| 3 | vite build dies at the V8 heap limit | FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory → Aborted (core dumped), exit 134 |
+
+Fix 1 — Lockfile out of sync with the netlify-cli tree
+package.json lists netlify-cli in devDependencies; its transitive graph grew but package-lock.json was never regenerated. npm install silently rewrites the lock so it looks fine locally, while npm ci — what Netlify's build image uses — hard-fails. The patch carries the regenerated lockfile: 343 lines added, 0 removed — no resolved version changed, only the missing @netlify/ / @opentelemetry/ / picomatch entries were appended.
+
+Fix 2 — Two orphan pages no longer in the corpus
+public/answers/ holds 20 cards and none is pankaj-jain, but public/a/pankaj-jain.html and .en.html were still committed from an earlier run. scripts/prerenderAnswers.mjs:265 does if (problems.length || …) process.exit(1), so && short-circuits and vite never runs. This one is deterministic — it fails on every deploy regardless of machine size. Fix: the two files are deleted; they were already 404s in practice since the /a/:slug redirect pointed at a page with no card behind it.
+
+Fix 3 — The heap ceiling
+4,340+ modules plus the swisseph-wasm ephemeris engine (~2 MB WASM kept in its own chunk) push Node past its default old-space ceiling — it died around 920 MB. The fix goes in netlify.toml:
+
+[build.environment]
+  NODE_VERSION = "22.22.1"
+  NODE_OPTIONS = "--max-old-space-size=4096"
+
+4096 MB is safe on Netlify's 8 GB build containers and leaves headroom for the vendor chunk (1,052 kB) and the 7.3 MB PWA precache manifest.
+
+2. Verified after patching (from this session's run)
+
+$ npm ci --dry-run                 → EXIT:0  (was EUSAGE with 19 missing entries)
+$ npm run accuracy:publish         → published summary.json, 15 charts compared
+$ npm run answers:emit             → 20 cards emitted
+$ npm run answers:html             → 20 subjects × 2 langs prerendered, no orphan errors
+$ npm run build                    → ✓ built in 20.48s
+                                     PWA v1.3.0 — precache 268 entries (7287.82 KiB)
+                                     EXIT:0
+
+Full chain exits 0 end-to-end, and precache drops 270 → 268 exactly matching the two deleted orphan pages — nothing else in the output moved.
+
+3. Design pick: claude from awesome-design-md
+
+The collection ships 134 DESIGN.md files (I cloned and listed them all). I shortlisted four that could plausibly carry a Vedic astrology product:
+
+| Candidate | Why considered | Why it lost / won |
+|---|---|---|
+| claude | Warm cream canvas, serif display face, one humanist accent, editorial prose rhythm — reads as a consultation, not a dashboard | ✅ chosen |
+| linear.app | Best-in-class dark craft: #010102 canvas, lavender #5e6ad2, dense technical type | Assumes a developer audience and a permanent dark canvas. A jyotish reading on near-black loses the illuminated-manuscript register the copy is written in |
+| resend | Black canvas + 96px serif headline, real editorial confidence | Serif as a loud hero device over pure black — wrong temperature for Hindi/Devanagari long-form body copy |
+| superhuman | Indigo hero, quiet white body, single variable display sans | Productivity-app energy; the AI-glow indigo is the exact palette the app already over-uses |
+
+claude won on a coincidence that makes it low-risk: your current canvas is already one point away from it. --background: 35 30% 97% is #faf8f5; claude's canvas is #faf9f5. Switching is a token correction, not a repaint — brand recognition survives. The tokens applied to src/index.css:
+
+| DESIGN.md token | Hex | App variable | HSL triple |
+|---|---|---|---|
+| colors.canvas | #faf9f5 | --background | 48 33% 97% |
+| colors.ink | #141413 | --foreground | 60 3% 8% |
+| colors.primary | #cc785c | --primary | 15 52% 58% |
+| colors.surface-card | #efe9de | --card | 39 35% 90% |
+| colors.surface-soft | #f5f0e8 | --muted | 37 39% 94% |
+| colors.hairline | #e6dfd8 | --border / --input | 30 22% 87% |
+| colors.muted | #6c6a64 | --muted-foreground | 45 4% 41% |
+| colors.accent-amber | #e8a55a | --accent / --gold | 32 76% 63% |
+| colors.surface-dark | #181715 | --secondary / --sidebar-background | 40 7% 9% |
+| colors.surface-dark-elevated | #252320 | --sidebar-accent (dark) | 40 7% 14% |
+
+Three further fits decided it:
+
+- Fonts already loaded. src/index.css pulls Crimson Pro + Noto Sans Devanagari. DESIGN.md names Cormorant Garamond / Tiempos Headline as open substitutes for its proprietary display serif; Crimson Pro sits in the same transitional-serif family at zero new bytes, and no proprietary Anthropic typeface is bundled.
+- Radius lands between two values you already use. --radius: 0.625rem → 0.75rem (DESIGN.md rounded.lg = 12px).
+- Vedic tokens keep their meaning. --gold, --saffron, --indigo-deep are re-derived from the same palette rather than dropped, so the planet / favourable / unfavourable semantics in tailwind.config.ts still resolve. Dark mode now runs claude's warm dark surfaces (#181715 / #252320) instead of the previous cool-blue dark palette.
+
+4. What's in the zip
+
+vedic-netlify-fix/
+├── README.md                    ← full explanation + apply steps
+├── vedic-netlify-fix.patch      ← git diff as a .patch file (936 lines)
+└── changed-files/
+    ├── netlify.toml             ← heap bump (NODE_OPTIONS=4096)
+    ├── package-lock.json        ← regenerated, npm ci clean
+    ├── src/index.css            ← claude design tokens (light + dark)
+    └── design/claude/DESIGN.md  ← the adopted spec, vendored for reference
+
+To apply (Option A, simplest): copy everything inside changed-files/ over your repo root, delete the two orphan files if your working tree still has them (git rm public/a/pankaj-jain.html public/a/pankaj-jain.en.html), then git add -A && git commit -m "fix(build): sync lockfile, drop orphan pages, bump heap; adopt claude tokens" && git push. Netlify redeploys automatically — no dashboard changes needed. (Option B: git apply vedic-netlify-fix.patch — note the .patch doesn't carry the untracked DESIGN.md; copy it separately or skip it, it's reference-only.)
+
+One manual step worth doing while you're at it: app.netlify.com → Team settings → Extensions → Neon → Remove — the guard in netlify.toml already defends against it, but removing it permanently stops the "Installing extensions → neon" hang for good.
+
+
+3 — The heap ceiling
+
+4,342 modules plus the swisseph-wasm ephemeris engine (~2 MB WASM kept in its own chunk). Node sizes old-space from container memory, and on a container that lands near 1 GB the process aborts mid-renderChunks — it died at a 920 MB ceiling locally. The fix goes in netlify.toml:
+
+[build.environment]
+  NODE_VERSION = "22.22.1"
+  NODE_OPTIONS = "--max-old-space-size=4096"
+
+Measured on this box: default heap → exit 134; 1536 → exit 0, built in 21.4 s. 4096 is safe on Netlify's 8 GB build containers and leaves headroom for the vendor chunk (1,052 kB) and the 7.3 MB PWA precache manifest.
+
+Verified after patching
+
+✓ built in 21.43s
+PWA v1.3.0 — precache 268 entries (7290.32 KiB)
+EXIT:0
+
+Full chain accuracy:publish && answers:emit && answers:html && build exits 0 end-to-end, and npm ci --dry-run on a fresh patched clone reports added 2397 packages with EXIT:0. Precache drops 270 → 268 exactly matching the two deleted orphan pages — nothing else in the output moved.
+
+Design pick: claude from awesome-design-md
+
+The collection ships 134 DESIGN.md files. I shortlisted four that could plausibly carry a Vedic astrology product:
+
+| Candidate | Why considered | Why it lost |
+|---|---|---|
+| claude | Warm cream canvas, serif display face, one humanist accent, editorial prose rhythm — reads as a consultation, not a dashboard | — chosen |
+| linear.app | Best-in-class dark craft: #010102 canvas, lavender #5e6ad2, dense technical type | Assumes a developer audience and a permanent dark canvas. A jyotish reading on near-black loses the illuminated-manuscript register the copy is written in |
+| resend | Black canvas + 96px Domaine Display serif headline, real editorial confidence | Serif as a loud hero device over pure black — wrong temperature for Hindi/Devanagari long-form body copy |
+| superhuman | Indigo hero, quiet white body, single variable display sans | Productivity-app energy; the AI-glow indigo is the exact palette the app already over-uses |
+
+claude won on a coincidence that makes it low-risk: your current canvas is already one point away from it. --background: 35 30% 97% is #faf8f5; colors.canvas is #faf9f5. Switching is a token correction, not a repaint — brand recognition survives.
+
+| DESIGN.md token | Hex | App variable | HSL triple |
+|---|---|---|---|
+| colors.canvas | #faf9f5 | --background | 48 33% 97% |
+| colors.ink | #141413 | --foreground | 60 3% 8% |
+| colors.primary | #cc785c | --primary | 15 52% 58% |
+| colors.surface-card | #efe9de | --card | 39 35% 90% |
+| colors.surface-soft | #f5f0e8 | --muted | 37 39% 94% |
+| colors.hairline | #e6dfd8 | --border / --input | 30 22% 87% |
+| colors.muted | #6c6a64 | --muted-foreground | 45 4% 41% |
+| colors.accent-amber | #e8a55a | --accent / --gold | 32 76% 63% |
+| colors.surface-dark | #181715 | --secondary / --sidebar-background | 40 7% 9% |
+| colors.surface-dark-elevated | #252320 | --sidebar-accent (dark) | 40 7% 14% |
+
+Three further fits decided it:
+
+- Fonts already loaded. src/index.css pulls Crimson Pro + Noto Sans Devanagari. DESIGN.md names Cormorant Garamond / Tiempos Headline as open substitutes for its proprietary display serif; Crimson Pro sits in the same transitional-serif family at zero new bytes, and no proprietary Anthropic typeface is bundled.
+- Radius lands between two values you already use. --radius: 0.625rem → 0.75rem (DESIGN.md rounded.lg = 12px).
+- Vedic tokens keep their meaning. --gold, --saffron, --indigo-deep are re-derived from the same palette rather than dropped, so the planet / favourable / unfavourable semantics in tailwind.config.ts still resolve.
+
+The

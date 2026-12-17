@@ -1,6 +1,6 @@
 {
   "isPlaceholder": false,
-  "generatedAt": "2026-11-21T08:38:56.003Z",
+  "generatedAt": "2026-12-17T08:38:21.646Z",
   "engineFrame": "sidereal (Lahiri) - bodies on TT, angles on UT",
   "swissVersion": "swisseph-wasm v0.1.0 (Lahiri)",
   "corpus": {
@@ -13,61 +13,61 @@
       "body": "Sun",
       "claimArcsec": 36,
       "maxArcsec": 1800,
-      "observedArcsec": 49.92
+      "observedArcsec": 56.47
     },
     {
       "body": "Moon",
       "claimArcsec": 15,
       "maxArcsec": 1800,
-      "observedArcsec": 10.41
+      "observedArcsec": 16.99
     },
     {
       "body": "Mercury",
       "claimArcsec": 7200,
       "maxArcsec": 1800,
-      "observedArcsec": 70.39
+      "observedArcsec": 75.53
     },
     {
       "body": "Venus",
       "claimArcsec": 1800,
       "maxArcsec": 1800,
-      "observedArcsec": 68.44
+      "observedArcsec": 74.98
     },
     {
       "body": "Mars",
       "claimArcsec": 3600,
       "maxArcsec": 1800,
-      "observedArcsec": 67.42
+      "observedArcsec": 74.02
     },
     {
       "body": "Jupiter",
       "claimArcsec": 1800,
       "maxArcsec": 1800,
-      "observedArcsec": 332.14
+      "observedArcsec": 337.93
     },
     {
       "body": "Saturn",
       "claimArcsec": 1800,
       "maxArcsec": 1800,
-      "observedArcsec": 696.25
+      "observedArcsec": 689.71
     },
     {
       "body": "Rahu",
       "claimArcsec": 360,
       "maxArcsec": 1800,
-      "observedArcsec": 8.78
+      "observedArcsec": 13.93
     },
     {
       "body": "Ketu",
       "claimArcsec": 360,
       "maxArcsec": 1800,
-      "observedArcsec": 8.78
+      "observedArcsec": 13.93
     },
     {
       "body": "Ascendant",
       "claimArcsec": 30,
       "maxArcsec": 1800,
-      "observedArcsec": 14.97
+      "observedArcsec": 20.75
     }
   ],
   "exposure": {

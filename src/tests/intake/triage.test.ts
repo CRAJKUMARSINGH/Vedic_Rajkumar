@@ -250,7 +250,7 @@ describe('TC-16 accurate provenance', () => {
 // ── TC-17 ────────────────────────────────────────────────────────────────────
 describe('TC-17 legacy AnswerCard compatibility', () => {
   it('leaves the AnswerCard contract version untouched', () => {
-    expect(ANSWER_CONTRACT_VERSION).toBe('1.4');
+    expect(ANSWER_CONTRACT_VERSION).toBe('1.5');
   });
 });
 

@@ -106,14 +106,6 @@ const BUILT_IN_PROFILES: Profile[] = [
     birthLocation: 'Indore, Madhya Pradesh',
   },
   {
-    id: 'priyanka',
-    name: 'Priyanka Jain',
-    moonRashiIndex: 6, // Libra — from test reports
-    birthDate: '1993-01-01',
-    birthTime: '06:00',
-    birthLocation: 'Indore, Madhya Pradesh',
-  },
-  {
     id: 'priyansh',
     name: 'Priyansh Singh Chauhan',
     moonRashiIndex: 3, // Cancer — DOB 2000-10-26, 00:50, Indore

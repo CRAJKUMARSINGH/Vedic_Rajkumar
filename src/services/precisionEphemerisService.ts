@@ -160,8 +160,8 @@ export { getLahiriAyanamsa };
 // ─── Julian Day ───────────────────────────────────────────────────────────────
 export function dateTimeToJD(dateStr: string, timeStr: string, tzOffsetHours = 5.5): number {
   const [y, m, d] = dateStr.split('-').map(Number);
-  const [h, min] = (timeStr || '12:00').split(':').map(Number);
-  const utHours = h + min / 60 - tzOffsetHours;
+  const [h, min, sec = 0] = (timeStr || '12:00').split(':').map(Number);
+  const utHours = h + min / 60 + sec / 3600 - tzOffsetHours;
   let year = y, month = m, day = d + utHours / 24;
   if (month <= 2) { year -= 1; month += 12; }
   const A = Math.floor(year / 100);

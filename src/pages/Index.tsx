@@ -88,7 +88,6 @@ const KeyboardShortcuts = lazy(() => import('@/components/KeyboardShortcuts'));
 const MobileNavigation = lazy(() => import('@/components/MobileNavigation'));
 const KundliChart = lazy(() => import('@/components/KundliChart'));
 const HoroscopeCard = lazy(() => import('@/components/HoroscopeCard'));
-const AdvancedAstrologyCard = lazy(() => import('@/components/AdvancedAstrologyCard'));
 const PanchangCard = lazy(() => import('@/components/PanchangCard'));
 const FeedbackWidget = lazy(() => import('@/components/FeedbackWidget'));
 const DarkModeToggle = lazy(() => import('@/components/DarkModeToggle'));

@@ -13,14 +13,15 @@
  *   src/pages/PrivacySettingsPage.tsx
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useOptionalSession } from '@/hooks/useOptionalSession';
-import { Download, Trash2, ShieldCheck, AlertTriangle, CheckCircle2, Loader2, XCircle } from 'lucide-react';
+import { Download, Trash2, ShieldCheck, AlertTriangle, CheckCircle2, Loader2, XCircle, Bell, BellOff } from 'lucide-react';
 import { useAuthenticatedSupabase } from '@/hooks/useAuthenticatedSupabase';
 import { useConsent } from '@/hooks/useConsent';
 import { exportAndDownloadUserData } from '@/services/dataExportService';
 import { deleteUserData, type DeleteResult } from '@/services/dataDeleteService';
 import { audit } from '@/services/auditService';
+import { subscribeToPush, unsubscribeFromPush } from '@/pwa/push';
 
 // ─── Delete confirmation text ─────────────────────────────────────────────────
 const DELETE_CONFIRM_TEXT = 'DELETE';
@@ -164,6 +165,128 @@ const ExportCard: React.FC = () => {
       <p className="text-xs text-muted-foreground">
         Rate limit: 5 exports per hour. Large exports may take a few seconds.
       </p>
+    </section>
+  );
+};
+
+// ─── Push Notifications Card ──────────────────────────────────────────────────
+
+const PushNotificationCard: React.FC = () => {
+  // Hide the entire toggle when the browser cannot do Web Push.
+  const supported =
+    typeof window !== 'undefined' &&
+    'serviceWorker' in navigator &&
+    'PushManager' in window;
+
+  const { session } = useOptionalSession();
+  const isSignedIn = !!session?.user;
+
+  const [subscribed, setSubscribed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!supported) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        const sub = await registration.pushManager.getSubscription();
+        if (!cancelled) setSubscribed(!!sub);
+      } catch {
+        // Service worker not ready — treat as not subscribed.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [supported]);
+
+  if (!supported) return null;
+
+  const handleToggle = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      if (subscribed) {
+        await unsubscribeFromPush();
+        setSubscribed(false);
+      } else {
+        const sub = await subscribeToPush();
+        if (sub) {
+          setSubscribed(true);
+        } else {
+          setError('Could not enable notifications. Check browser permissions.');
+        }
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Notification setting failed.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="rounded-xl border border-border bg-card p-5 space-y-3">
+      <div className="flex items-center gap-2">
+        {subscribed ? (
+          <Bell className="h-5 w-5 text-primary" aria-hidden />
+        ) : (
+          <BellOff className="h-5 w-5 text-primary" aria-hidden />
+        )}
+        <h2 className="font-semibold text-base">Daily Panchang Reminders</h2>
+      </div>
+
+      <p className="text-sm text-muted-foreground leading-relaxed">
+        Get a daily notification with tomorrow&rsquo;s Panchang and your current
+        dasha period. Notifications are delivered by your browser and can be
+        turned off at any time.
+      </p>
+
+      <p className="text-sm">
+        Status:{' '}
+        <span className={subscribed ? 'text-green-600 font-medium' : 'text-muted-foreground font-medium'}>
+          {subscribed ? 'Enabled' : 'Disabled'}
+        </span>
+      </p>
+
+      {!isSignedIn && (
+        <div className="flex items-start gap-2 rounded-lg border border-amber-300/40 bg-amber-50/10 p-3 text-sm text-amber-700 dark:text-amber-300">
+          <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" aria-hidden />
+          <span>Sign in to enable daily reminders.</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+          <XCircle className="h-4 w-4 mt-0.5 shrink-0" aria-hidden />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <button
+        onClick={handleToggle}
+        disabled={!isSignedIn || busy}
+        className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition"
+        aria-pressed={subscribed}
+      >
+        {busy ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+            Updating…
+          </>
+        ) : subscribed ? (
+          <>
+            <BellOff className="h-4 w-4" aria-hidden />
+            Turn Off Reminders
+          </>
+        ) : (
+          <>
+            <Bell className="h-4 w-4" aria-hidden />
+            Turn On Reminders
+          </>
+        )}
+      </button>
     </section>
   );
 };
@@ -343,6 +466,7 @@ const DataExportPage: React.FC = () => (
 
     <ConsentCard />
     <ExportCard />
+    <PushNotificationCard />
     <DeleteCard />
   </main>
 );

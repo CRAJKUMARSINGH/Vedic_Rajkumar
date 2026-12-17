@@ -48,6 +48,7 @@ const DashaPage                  = lazy(() => import('@/pages/DashaPage'));
 const DashaTimelinePage          = lazy(() => import('@/pages/DashaTimelinePage'));
 const DashaTransitTimelinePage   = lazy(() => import('@/pages/DashaTransitTimelinePage'));
 const MahadashaChildrenPage      = lazy(() => import('@/pages/MahadashaChildrenPage'));
+const BirthTimeRectificationPage = lazy(() => import('@/pages/BirthTimeRectificationPage'));
 
 // ─── Week 5-6: Chart systems, life domains, remedies, transits ───────────────
 const VarshaphalPage         = lazy(() => import('@/pages/VarshaphalPage'));
@@ -109,6 +110,8 @@ const CommunityPage            = lazy(() => import('@/pages/CommunityPage'));
 // ─── Infra / User pages ───────────────────────────────────────────────────────
 const IndexPage       = lazy(() => import('@/pages/Index'));
 const MyReadingsPage  = lazy(() => import('@/pages/MyReadingsPage'));
+const ExpertReadingsPage = lazy(() => import('@/pages/expertReadings/ExpertReadingsPage'));
+const ExpertArticlePage  = lazy(() => import('@/pages/expertReadings/ExpertArticlePage'));
 const FeedbackPage    = lazy(() => import('@/pages/FeedbackPage'));
 const PricingPage     = lazy(() => import('@/pages/PricingPage'));
 const AllFeaturesPage = lazy(() => import('@/pages/AllFeaturesPage'));
@@ -203,11 +206,16 @@ export const routes: RouteConfig[] = [
   { path: '/dasha-timeline',           element: <DashaTimelinePage /> },
   { path: '/dasha-transit-timeline',   element: <DashaTransitTimelinePage /> },
   { path: '/mahadasha-children',       element: <MahadashaChildrenPage /> },
+  { path: '/birth-time-rectification', element: <BirthTimeRectificationPage /> },
   // Legacy redirect
   { path: '/vimshottari-dasha',        element: <Navigate to="/dasha" replace /> },
 
   // ── Infra / User ─────────────────────────────────────────────────────────────
   { path: '/my-readings',         element: <ProtectedRoute><MyReadingsPage /></ProtectedRoute> },
+
+  // ── Expert Readings (public, editorially curated) ──────────────────────────
+  { path: '/expert-readings',          element: <ExpertReadingsPage /> },
+  { path: '/expert-readings/:slug',    element: <ExpertArticlePage /> },
   { path: '/feedback',            element: <FeedbackPage /> },
   { path: '/beta',                element: <BetaRedeemPage /> },
   { path: '/pricing',             element: <PricingPage /> },

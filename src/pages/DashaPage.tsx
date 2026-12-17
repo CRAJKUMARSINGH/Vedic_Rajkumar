@@ -3,7 +3,7 @@
  * Uses useChartCalculation hook for unified reactive data
  */
 
-import { useState, Suspense, lazy } from 'react';
+import { useState, useMemo, Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import EnhancedBirthInputForm from '@/components/EnhancedBirthInputForm';
 import { type SupportedLanguage } from '@/services/multiLanguageService';
@@ -19,6 +19,10 @@ import { getProfileById } from '@/lib/familyProfiles';
 import type { FamilyProfile } from '@/lib/familyProfiles';
 import { resolveBirthTimezone } from '@/lib/birthTimezone';
 import { setBirthTimezone } from '@/hooks/use-birth-timezone';
+import type { DashaResult } from '@/types/dasha';
+import { calculateYoginiDasha } from '@/services/yoginiDashaService';
+import { calculateAshtottariDasha, isAshtottariApplicable } from '@/services/ashtottariDashaService';
+import { calculateKalachakraDasha } from '@/services/kalachakraDashaService';
 
 const DashaCard = lazy(() => import('@/components/DashaCard'));
 const YogaCard = lazy(() => import('@/components/YogaCard'));
@@ -42,6 +46,100 @@ const parseCoords = (location: string): { lat: number; lon: number } => {
   }
   return { lat: 23.0, lon: 72.0 };
 };
+
+// ─── Alternate dasha systems (Feature 2) ─────────────────────────────────────
+// `system` is the single source of truth: the tab label is looked up from the
+// same constant object that selects the engine, so a displayed label can never
+// drift from the periods the engine produced.
+type AlternateDashaSystem = 'yogini' | 'ashtottari' | 'kalachakra';
+
+const ALTERNATE_SYSTEMS: {
+  value: string;
+  system: AlternateDashaSystem;
+  label: string;
+  labelHi: string;
+}[] = [
+  { value: 'yogini',     system: 'yogini',     label: 'Yogini',     labelHi: 'योगिनी' },
+  { value: 'ashtottari', system: 'ashtottari', label: 'Ashtottari', labelHi: 'अष्टोत्तरी' },
+  { value: 'kalachakra', system: 'kalachakra', label: 'Kalachakra', labelHi: 'कालचक्र' },
+];
+
+function AlternateDashaPanel({
+  system,
+  moonLongitude,
+  birthDate,
+  isHi,
+}: {
+  system: AlternateDashaSystem;
+  moonLongitude: number | null;
+  birthDate: Date | null;
+  isHi: boolean;
+}) {
+  const meta = ALTERNATE_SYSTEMS.find(s => s.system === system);
+  const title = isHi ? meta?.labelHi : meta?.label;
+
+  const result = useMemo<DashaResult | null>(() => {
+    if (moonLongitude === null || !birthDate) return null;
+    if (system === 'yogini') return calculateYoginiDasha(moonLongitude, birthDate);
+    if (system === 'ashtottari') return calculateAshtottariDasha(moonLongitude, birthDate);
+    return calculateKalachakraDasha(moonLongitude, birthDate);
+  }, [system, moonLongitude, birthDate]);
+
+  if (moonLongitude === null || !birthDate) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        {isHi
+          ? 'चंद्र देशांतर उपलब्ध नहीं — पहले कुंडली की गणना करें।'
+          : 'Moon longitude unavailable — calculate the chart first.'}
+      </p>
+    );
+  }
+
+  const nakshatraIndex = Math.floor(moonLongitude / (360 / 27));
+
+  if (system === 'ashtottari' && !isAshtottariApplicable(nakshatraIndex, 'shukla')) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        {isHi
+          ? 'इस जन्म के लिए अष्टोत्तरी दशा लागू नहीं है (चंद्र राहु-नक्षत्र में नहीं)।'
+          : 'Not applicable for this birth (Moon is not in a Rahu-ruled nakshatra).'}
+      </p>
+    );
+  }
+
+  const periods = result?.periods ?? [];
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 text-sm">
+        <span className="font-semibold">{title}</span>
+        <span className="text-xs text-muted-foreground">
+          {isHi ? 'महादशा' : 'Mahadasha'} · {periods.length}
+        </span>
+      </div>
+      <div className="overflow-x-auto rounded-xl border border-border">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="bg-muted/50 text-left">
+              <th className="px-4 py-2 font-semibold">{isHi ? 'स्वामी' : 'Lord'}</th>
+              <th className="px-4 py-2 font-semibold">{isHi ? 'प्रारंभ' : 'Start'}</th>
+              <th className="px-4 py-2 font-semibold">{isHi ? 'अंत' : 'End'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {periods.map((p, i) => (
+              <tr key={i} className="border-t border-border/60">
+                <td className="px-4 py-2 font-medium text-amber-700 dark:text-amber-400">{p.lord}</td>
+                <td className="px-4 py-2 text-muted-foreground">{p.start.slice(0, 10)}</td>
+                <td className="px-4 py-2 text-muted-foreground">{p.end.slice(0, 10)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
 
 const DashaPage = () => {
   const [lang, setLang] = useState<SupportedLanguage>('en');
@@ -98,6 +196,20 @@ const DashaPage = () => {
   };
 
   const planets = chart.planetaryPositions?.planets ?? null;
+
+  // Single source of truth for the Moon's sidereal longitude (same precedence
+  // as useChartCalculation: prefer the precision engine's sidereal value).
+  const moonLongitude = useMemo<number | null>(() => {
+    const m = chart.planetaryPositions?.moon;
+    if (!m) return null;
+    return m.sidereal !== undefined && m.sidereal !== 0 ? m.sidereal : m.rashi * 30 + m.degrees;
+  }, [chart.planetaryPositions?.moon]);
+
+  const birthDateObj = useMemo<Date | null>(() => {
+    if (!rawBirth) return null;
+    const d = new Date(`${rawBirth.date}T${rawBirth.time}:00`);
+    return isNaN(d.getTime()) ? null : d;
+  }, [rawBirth]);
 
   return (
     <>
@@ -234,6 +346,11 @@ const DashaPage = () => {
                   <TabsTrigger value="extended" className={isHi ? 'font-hindi' : ''}>
                     {isHi ? 'विस्तृत डैशबोर्ड' : 'Extended dashboard'}
                   </TabsTrigger>
+                  {ALTERNATE_SYSTEMS.map(s => (
+                    <TabsTrigger key={s.value} value={s.value} className={isHi ? 'font-hindi' : ''}>
+                      {isHi ? s.labelHi : s.label}
+                    </TabsTrigger>
+                  ))}
                 </TabsList>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex flex-wrap gap-2">
@@ -314,6 +431,17 @@ const DashaPage = () => {
                   <VimshottariDashaDashboard />
                 </Suspense>
               </TabsContent>
+
+              {ALTERNATE_SYSTEMS.map(s => (
+                <TabsContent key={s.value} value={s.value} className="mt-0">
+                  <AlternateDashaPanel
+                    system={s.system}
+                    moonLongitude={moonLongitude}
+                    birthDate={birthDateObj}
+                    isHi={isHi}
+                  />
+                </TabsContent>
+              ))}
             </Tabs>
           )}
         </main>

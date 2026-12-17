@@ -1,0 +1,175 @@
+{
+  "card_version": "1.0",
+  "subject": {
+    "name": "Surabhi Sharma",
+    "slug": "surabhi-sharma",
+    "aliases": [],
+    "jatak_id": "jatak_020",
+    "birth_hash": "8cbba0fac4b11129"
+  },
+  "query": {
+    "asked": "Forecast prospects",
+    "topics": [
+      "house_construction"
+    ],
+    "language": "en",
+    "as_of": "2026-10-24",
+    "reference_type": "natal"
+  },
+  "direct_answer": {
+    "en": "New house construction: average (48%) (average, 48%)",
+    "hi": "नया घर निर्माण सामान्य (48%) (सामान्य, 48%)"
+  },
+  "verdicts": [
+    {
+      "topic": "house_construction",
+      "headline": {
+        "en": "New house construction: average (48%)",
+        "hi": "नया घर निर्माण सामान्य (48%)"
+      },
+      "score_0_100": 63,
+      "band": "average",
+      "engine_verdict": "CONDITIONAL",
+      "confidence_0_1": 0.48,
+      "window": null,
+      "rationale": {
+        "en": "Therefore: for this Jatak's birth promise, wealth is conditional now because Rajyoga scores 8/100, house promise scores 85/100, Dasha scores 84/100, and transit timing scores 78/100. The final call is CONDITIONAL: wealth is the leading field at 65/100.",
+        "hi": "Therefore: for this Jatak's birth promise, wealth is conditional now because Rajyoga scores 8/100, house promise scores 85/100, Dasha scores 84/100, and transit timing scores 78/100. The final call is CONDITIONAL: wealth is the leading field at 65/100."
+      },
+      "conflicts": [
+        "Viparita Raj Yoga must be treated as a failure warning, not as decorative praise."
+      ],
+      "evidence": [
+        {
+          "layer": "Rajyoga gate",
+          "score": 8,
+          "finding": "Rajyoga gate is open through Raj Yoga; status can rise because the forming planets are in the active Dasha field."
+        },
+        {
+          "layer": "House promise",
+          "score": 85,
+          "finding": "wealth houses average 85/100 by SAV; strongest is house 2 at 34 points and weakest is house 9 at 24 points."
+        },
+        {
+          "layer": "Dasha activation",
+          "score": 84,
+          "finding": "Jupiter MD with Venus AD gives 84/100 Dasha clearance for wealth; delivery class is full."
+        },
+        {
+          "layer": "Transit timing",
+          "score": 78,
+          "finding": "Therefore: Wealth timing is structurally supported now if Dasha also confirms."
+        }
+      ],
+      "remedies": [
+        {
+          "en": "Venus",
+          "hi": "Venus"
+        }
+      ],
+      "caveats": [
+        {
+          "en": "Windows are approximate.",
+          "hi": "समय-सीमाएँ अनुमानित हैं।"
+        }
+      ]
+    }
+  ],
+  "composed": {
+    "verdict_line": {
+      "en": "yes, conditionally — the construction.",
+      "hi": "हाँ, शर्त के साथ — निर्माण कार्य।"
+    },
+    "depth": "standard",
+    "ranked": [
+      {
+        "topic": "house_construction",
+        "decision": {
+          "en": "yes, conditionally",
+          "hi": "हाँ, शर्त के साथ"
+        }
+      }
+    ],
+    "sections": [
+      {
+        "id": "why",
+        "title": {
+          "en": "Why",
+          "hi": "क्यों"
+        },
+        "body": {
+          "en": "The call rests on these placements, not on a general stanza:",
+          "hi": "निर्णय सामान्य श्लोक पर नहीं, इन स्थितियों पर टिका है:"
+        },
+        "citations": [
+          {
+            "en": "Mercury in the 9th (Aquarius).",
+            "hi": "बुध नवम भाव (कुंभ) में।"
+          },
+          {
+            "en": "Moon in the 9th (Aquarius).",
+            "hi": "चंद्र नवम भाव (कुंभ) में।"
+          }
+        ]
+      }
+    ],
+    "sequence": null,
+    "app_links": [
+      {
+        "label": {
+          "en": "Transit (gochar) overlay",
+          "hi": "गोचर परत"
+        },
+        "path": "/transits"
+      },
+      {
+        "label": {
+          "en": "Muhurat windows",
+          "hi": "मुहूर्त"
+        },
+        "path": "/muhurat"
+      },
+      {
+        "label": {
+          "en": "Kundli Milan",
+          "hi": "कुंडली मिलान"
+        },
+        "path": "/matchmaking"
+      },
+      {
+        "label": {
+          "en": "Dasha timeline",
+          "hi": "दशा-क्रम"
+        },
+        "path": "/dasha"
+      }
+    ],
+    "closing_question": {
+      "en": "Say the one thing you want tightened and I will take it alone.",
+      "hi": "जो एक बात पक्की करनी है, बताइए — अकेले लेंगे।"
+    }
+  },
+  "provenance": {
+    "engine_version": "0.1.0",
+    "ayanamsa": "Lahiri (Chitrapaksha)",
+    "house_system": "Whole-sign",
+    "dasha_system": "Vimshottari",
+    "ephemeris": "local",
+    "computed_at": "2026-10-24T00:00:00.000Z",
+    "as_of": "2026-10-24",
+    "input_hash": "7672fd7b97afbd9a",
+    "card_hash": "6129b5db7b79813c",
+    "source_files": [
+      "src/services/conclusiveJatakJudgmentService.ts",
+      "src/services/dashaForecastService.ts",
+      "src/services/ashtakavargaService.ts",
+      "src/services/chartBuilderService.ts",
+      "src/services/answerCard/chartFacts.ts",
+      "src/services/answerCard/answerComposer.ts",
+      "src/services/answerCard/depth.ts",
+      "src/services/answerCard/sequencing.ts",
+      "src/services/answerCard/remedyPlan.ts",
+      "src/services/answerCard/chartAdapter.ts"
+    ]
+  }
+}

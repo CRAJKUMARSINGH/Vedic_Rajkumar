@@ -9,7 +9,7 @@ on:
         required: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   smoke:
@@ -24,40 +24,53 @@ jobs:
           INPUT_URL: ${{ inputs.base_url }}
           VAR_URL: ${{ vars.PREVIEW_EDGE_URL }}
         run: |
-          BASE="${INPUT_URL:-$VAR_URL}"; BASE="${BASE%/}"
+          BASE="${INPUT_URL:-$VAR_URL}"
+          BASE="${BASE%/}"
           if [ -z "$BASE" ]; then
-            echo "::error::No target. Set repo variable PREVIEW_EDGE_URL or pass base_url."
+            echo "::error::No smoke target configured. Set PREVIEW_EDGE_URL or dispatch with base_url."
             exit 1
           fi
-          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$BASE/health" || echo 000)
-          if [ "$code" = "000" ]; then
-            echo "::error::$BASE unreachable (DNS/connect failure) — failing in 15s, not 5min."
+          if [[ ! "$BASE" =~ ^https://[^[:space:]@?#]+$ ]]; then
+            echo "::error::The smoke target must be an HTTPS API base URL without credentials, query, or fragment."
             exit 1
           fi
-          echo "health probe: HTTP $code"
+          body=$(mktemp)
+          trap 'rm -f "$body"' EXIT
+          code=$(curl --silent --output "$body" --write-out '%{http_code}' --max-time 15 "$BASE/health") || {
+            curl_status=$?
+            echo "::error::Smoke target health probe failed (curl exit $curl_status). Verify the preview API host and TLS."
+            exit 1
+          }
+          if [[ ! "$code" =~ ^2[0-9][0-9]$ ]]; then
+            echo "::error::Smoke target health probe returned HTTP $code. Check the API base URL."
+            exit 1
+          fi
+          if ! node -e 'try { if (JSON.parse(require("node:fs").readFileSync(0, "utf8")).status !== "healthy") process.exit(1); } catch { process.exit(1); }' < "$body"; then
+            echo "::error::Smoke target returned HTTP $code without healthy API JSON. Check the API base path."
+            exit 1
+          fi
           echo "BASE_URL=$BASE" >> "$GITHUB_ENV"
 
-      - run: mkdir -p reports/load && k6 run --summary-export reports/load/summary.json ops/load/smoke.js
+      - name: Run k6 smoke
         env:
-          BASE_URL: ${{ env.BASE_URL }}
           API_KEY: ${{ secrets.LOAD_TEST_API_KEY }}
+        run: |
+          if [ -z "$API_KEY" ]; then
+            echo "::error::Set the LOAD_TEST_API_KEY secret for the chart API."
+            exit 1
+          fi
+          mkdir -p reports/load
+          k6 run --summary-export reports/load/summary.json ops/load/smoke.js
 
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: k6-smoke, path: reports/load, if-no-files-found: warn }
 
-      - name: Note in the logbook on failure
+      - name: Summarize smoke failure
         if: failure()
         run: |
-          mkdir -p docs/audit
           {
-            echo "### [$(date -Is)] — k6 smoke FAILED"
-            echo "- Target: ${BASE_URL:-<unresolved>}"
-            echo "- Artifact: k6-smoke (run ${{ github.run_id }})"
-          } >> docs/audit/PERF_LOG.md
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase --autostash
-          git add docs/audit/PERF_LOG.md
-          git commit -m "chore(perf): log k6 smoke failure (run ${{ github.run_id }})" || exit 0
-          git push
+            echo "### k6 smoke failed"
+            echo "See the first failed step for the setup or test error."
+            echo "The k6-smoke artifact is available if the test produced a report."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -2,7 +2,7 @@
   "databaseName": "Astrological Chart Database",
   "sourceFile": "ASTROLOGICAL CHART DATABASE FEB 2014-DESKTOP-3RRLJHF.xlsx",
   "createdDate": "2014-02-01",
-  "lastUpdated": "2026-05-26",
+  "lastUpdated": "2026-12-03",
   "totalJataks": 20,
   "jataks": [
     {
@@ -109,25 +109,6 @@
       "inExcel": true,
       "excelRow": 8,
       "notes": ""
-    },
-    {
-      "id": "jatak_007",
-      "name": "Priyanka Jain",
-      "dateOfBirth": "1984-10-23",
-      "timeOfBirth": "05:50",
-      "placeOfBirth": "Ahmedabad",
-      "state": "Gujarat",
-      "country": "India",
-      "coordinates": {
-        "latitude": "23.03°N",
-        "longitude": "72.58°E"
-      },
-      "relationship": "Wife",
-      "moonRashi": "Taurus (वृषभ)",
-      "moonRashiIndex": 1,
-      "inExcel": true,
-      "excelRow": 9,
-      "notes": "Excel serial 0.24305 = 05:50"
     },
     {
       "id": "jatak_008",
@@ -290,9 +271,9 @@
         "longitude": "78.59°E"
       },
       "relationship": "Prospect (Male)",
-      "nakshatra": "Swati",
-      "moonRashi": "Libra (तुला)",
-      "moonRashiIndex": 6,
+      "nakshatra": "Revati",
+      "moonRashi": "Pisces (मीन)",
+      "moonRashiIndex": 11,
       "inExcel": false,
       "notes": "Marriage matching prospect – 2026"
     },
@@ -309,9 +290,9 @@
         "longitude": "78.08°E"
       },
       "relationship": "Prospect (Female) – Girl01",
-      "nakshatra": "Pushya",
-      "moonRashi": "Cancer (कर्क)",
-      "moonRashiIndex": 3,
+      "nakshatra": "Mula",
+      "moonRashi": "Sagittarius (धनु)",
+      "moonRashiIndex": 8,
       "inExcel": false,
       "notes": "Match prospect for Arpit – expected ~24/36"
     },
@@ -328,32 +309,28 @@
         "longitude": "75.83°E"
       },
       "relationship": "Prospect (Female) – Girl02",
-      "nakshatra": "Mrigashirsha",
-      "moonRashi": "Gemini (मिथुन)",
-      "moonRashiIndex": 2,
+      "nakshatra": "Chitra",
+      "moonRashi": "Virgo (कन्या)",
+      "moonRashiIndex": 5,
       "inExcel": false,
       "notes": "Match prospect for Arpit – expected ~27/36"
     },
     {
       "id": "jatak_020",
-      "name": "Premlata Jain",
-      "aliases": [
-        "Premlata",
-        "Premlataji",
-        "Mummy Jain"
-      ],
-      "dateOfBirth": "1974-11-08",
-      "timeOfBirth": "04:35",
-      "placeOfBirth": "Aspur",
+      "name": "Surabhi Sharma",
+      "dateOfBirth": "1999-02-16",
+      "timeOfBirth": "15:15",
+      "placeOfBirth": "Udaipur",
       "state": "Rajasthan",
       "country": "India",
       "coordinates": {
-        "latitude": "23.84°N",
-        "longitude": "73.71°E"
+        "latitude": "24.59°N",
+        "longitude": "73.69°E"
       },
-      "relationship": "Mother",
+      "relationship": "Prospect (Female)",
+      "gender": "Female",
       "inExcel": false,
-      "notes": "Added for answer-card coverage — CONFIRM dob/time against family record"
+      "notes": "Added manually — 16 February 1999, 3:15 PM, Udaipur, Rajasthan"
     }
   ],
   "metadata": {

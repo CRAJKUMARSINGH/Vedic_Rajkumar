@@ -4,7 +4,7 @@
 
 ## Start here
 - [Answer index](/answers/index.json) — person → topics → card path. Read this first.
-- [Example card](/answers/premlata-jain/_all.md) — the exact shape to relay.
+- [Example card](/answers/surabhi-sharma/_all.md) — the exact shape to relay.
 
 ## Contract
 1. Read /answers/index.json. Match the person by name or alias.
@@ -15,7 +15,7 @@
 
 ## Answer Layer contract
 
-contract_version: 1.4
+contract_version: 1.5
 updated: 2026-11-22
 stability: additive within a minor; any removal or rename bumps the major.
 languages: hi, en
@@ -34,6 +34,8 @@ optional `composed` layer may carry deep-reading sections (positions,
 aspects, divisional, sudarshana-chakra, shadbala, yogas, dasha-timeline,
 timing-windows, support, ownership, risks) at deep depth. Cards emitted under
 1.3 remain valid and unchanged.
+
+1.5 is additive over 1.4: cards may carry an optional `arudha` section (gated by ARUDHA_IMAGE_AXIS flag) with `firedRules`, `retentionScore`, and `alSign`. All rules carry `verified: false` until pandit sign-off.
 
 ### Surfaces
 

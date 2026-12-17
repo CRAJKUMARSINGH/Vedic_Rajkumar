@@ -33,7 +33,7 @@ const ANSWERS = join(import.meta.dirname, '..', '..', '..', 'public', 'answers')
 const lf = (s: string) => s.replace(/\r\n/g, '\n');
 
 const rebuild = (lang: Lang) =>
-  buildAnswerCard(resolveJatak('Premlata Jain')!, DEFAULT_ASK, [...ALL_TOPICS], lang, AS_OF);
+  buildAnswerCard(resolveJatak('Surabhi Sharma')!, DEFAULT_ASK, [...ALL_TOPICS], lang, AS_OF);
 
 describe('answer card parity', () => {
   for (const lang of LANGUAGES) {

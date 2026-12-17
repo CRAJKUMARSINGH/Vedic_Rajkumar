@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          last_sent_at: string | null
+          location_lat: number | null
+          location_lon: number | null
+          p256dh: string
+          tz: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          last_sent_at?: string | null
+          location_lat?: number | null
+          location_lon?: number | null
+          p256dh: string
+          tz?: string | null
+          user_id?: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          last_sent_at?: string | null
+          location_lat?: number | null
+          location_lon?: number | null
+          p256dh?: string
+          tz?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       // ── transit_readings ─────────────────────────────────────────────────
       transit_readings: {
         Row: {

@@ -1,0 +1,265 @@
+https://x.com/tvamastrology/status/2130148346195275943?a=Ww4jHUQopXfU_MjJjo0&s=46 >>>Read above thru my repo for rajkumar https://github.com/CRAJKUMARSINGH/Vedic_Rajkumar
+
+Read the thread, cloned your repo, and ran your own engine (src/services/vedicAstroEngine.ts) on jatak_004 — no hand-waving, every number below is code output from this session.
+
+1. What the tweet actually says
+
+The link is the closing post of a 10-tweet thread by Saurabh Mohnot (@TvamAstrology) unpacking a 1996 research paper by Shri N. Sundara Rajan, B.A. — an honest test of classical wealth rules against 7 real kundlis:
+
+"What holds up: ✔ 2, 9, 10, 11 linked together ✔ Moon and D9 checked too
+What doesn't: ✖ One yoga = rich ✖ One debilitated planet = poor
+7 charts can't prove a rule. But they can teach us how to look." — tweet
+
+The 9 rules, walking up the chain:
+
+| # | Rule (as posted) | Source claim |
+|---|---|---|
+| 1 | 2nd = savings, 9th = luck, 10th = work, 11th = gains — all four lords linked to the Lagna lord | Sundara Rajan 1996, Chart 4 |
+| 2 | Count 9/10/11 again from the Moon — "if you only count from Lagna, you miss half the story" | Nadi rule, Charts 2 & 5 |
+| 3 | Money comes through a door: spouse (7+11 lords in 2nd) · father (9+11 together in D9) · self-made (Lagna+10th lords in 11th) | Charts 2, 4, 5 |
+| 4 | Indu Lagna — Sun 30, Moon 16, Mars 6, Mercury 8, Jupiter 10, Venus 12, Saturn 1; 9th lord from Lagna + from Moon, ÷12, count from Moon; a benefic there helps wealth | Uttara Kalamrita |
+| 5 | Vargottama (same sign D1 & D9): one millionaire's 2nd lord, another's 9th & 10th lords. "D1 shows the promise. D9 shows if it holds." | Charts 4, 5 |
+| 6 | Weak ≠ doomed — King Charles: debilitated Sun as 2nd lord, rescued by Neechabhanga + Jupiter's aspect on the 2nd | Chart 1 |
+| 7 | One great planet isn't enough — both struggling charts had an exalted Jupiter | Charts 6, 7 |
+| 8 | Find the leak — 2nd lord with 8th lord, no benefic aspect; "first see if a benefic aspects it" | Parashara, Chart 6 |
+| 9 | No single rule decides — millionaire matched none; struggling man matched one | Charts 4, 6 |
+
+2. Whose chart — pulled from your repo
+
+src/data/jataks/JATAKS_DATABASE.json → jatak_004
+
+| | |
+|---|---|
+| Name / relation | Rajkumar — "relationship": "Self" |
+| Birth | 15 Sep 1963, 06:00 IST, Nandli (Aspur), Rajasthan |
+| Coordinates used | 23.84 °N, 73.71 °E (repo's corrected values; note on the alternate Excel pair below) |
+| Stored Moon | moonRashi: "Cancer (कर्क)", moonRashiIndex: 3 — matches the computed Moon |
+
+Engine output (toJD → allPositions → calcAscendant, Lahiri ayanamsa 23.3477°):
+
+D1 — Lagna 22.47° Leo, lord Sun
+
+| Planet | Sidereal | Rashi | House | Nakshatra | Dignity |
+|---|---|---|---|---|---|
+| Sun | 148.12 | Leo | 1 | Uttara Phalguni 1 | Own sign |
+| Moon | 114.70 | Cancer | 12 | Ashlesha 3 | Own sign |
+| Mars | 188.42 | Libra | 3 | Swati 1 | Neutral |
+| Mercury | 158.34 | Virgo | 2 | Uttara Phalguni 4 | Exalted |
+| Jupiter | 353.92 | Pisces | 8 | Revati 3 | Own sign |
+| Venus | 152.46 | Virgo | 2 | Uttara Phalguni 2 | Debilitated |
+| Saturn | 294.00 | Capricorn | 6 | Dhanishtha 1 | Own sign |
+| Rahu | 83.73 | Gemini | 11 | Punarvasu 2 | Exalted* |
+| Ketu | 263.73 | Sagittarius | 5 | Purva Ashadha 4 | Exalted* |
+
+\*repo's own vDignity table convention.
+
+House map: H1 Leo/Sun · H2 Virgo/Mercury+Venus · H3 Libra/Mars · H4 Scorpio/— · H5 Sag/Ketu · H6 Cap/Saturn · H7 Aquarius/— · H8 Pisces/Jupiter · H9 Aries/— · H10 Taurus/— · H11 Gemini/Rahu · H12 Cancer/Moon
+
+D9 — Lagna Libra (see caveat), no planet Vargottama
+
+| Planet | D9 rashi | D9 house | vs D1 |
+|---|---|---|---|
+| Sun | Sagittarius | 3 | differs |
+| Moon | Aquarius | 5 | differs |
+| Mars | Sagittarius | 3 | differs |
+| Mercury | Pisces | 6 | exalted → debilitated |
+| Jupiter | Aquarius | 5 | own → neutral |
+| Venus | Capricorn | 4 | debilitated → neutral |
+| Saturn | Leo | 11 | own → enemy sign |
+| Rahu | Taurus | 8 | differs |
+| Ketu | Scorpio | 2 | differs |
+
+3. Scoreboard — the 9 rules against Rajkumar
+
+| # | Test | Verdict | Evidence from the run |
+|---|---|---|---|
+| 1 | 2/9/10/11 lords linked to Lagna lord | Partial — at nakshatra level | 2nd+11th lord Mercury, 10th lord Venus, and Lagna lord Sun are all in Uttara Phalguni (Sun's nakshatra), with Mercury and Venus sitting in the 2nd. But 9th lord Mars is in Swati (Rahu's star) in H3, and 9th lord makes no contact with Sun. So 3 of 4 converge; luck is the one that doesn't |
+| 2 | 9/10/11 filled from the Moon | Fail | 9th from Moon = Pisces (Jupiter ✔), 10th = Aries (empty), 11th = Taurus (empty) |
+| 2b | 9/10/11 filled from the Lagna | Fail | 9th = Aries (empty), 10th = Taurus (empty), 11th = Gemini (exalted Rahu ✔) |
+| 3 | Spouse door: 7th+11th lords in the 2nd | Fail | 7th lord Saturn sits in H6 Capricorn; only the 11th lord (Mercury) is in the 2nd |
+| 3 | Father door: 9th+11th lords together in D9 | Fail | Mars→D9 Sagittarius, Mercury→D9 Pisces |
+| 3 | Self-made door: Lagna+10th lords in the 11th | Fail | Sun in H1, Venus in H2; H11 holds only Rahu |
+| 4 | Indu Lagna with a benefic on it | Fail — by the thread's own test | Moon Cancer; 9th lord from Lagna = Mars (6); 9th lord from Moon = Jupiter (10); 6+10=16; 16÷12 → 4; 4th from Moon = Libra = H3 → occupied by Mars, a malefic. Its dispositor Venus is debilitated |
+| 5 | Any Vargottama at all | None | All nine planets change sign between D1 and D9 |
+| 6 | Weak planet rescued? | Strong hit | Venus, 10th lord, debilitated at 2.46° Virgo in the 2nd house — rescued twice: (a) its dispositor Mercury is exalted in that same sign and conjunct it (a classic Neechabhanga condition); (b) Jupiter aspects the 2nd (5th/7th/9th from H8 → H12, H2, H4). Both halves of the King Charles template are present |
+| 7 | Is one great planet enough? | Confirms the warning | Massive dignity: Sun own, Mercury exalted, Saturn own, Jupiter own, Rahu/Ketu exalted — yet the two empty houses are exactly 9 and 10 from Lagna, and Jupiter, however strong, sits in the 8th |
+| 8 | Find the leak | Cushioned, not open | 8th lord Jupiter is not conjunct the 2nd lord — but it aspects the 2nd lord Mercury from Pisces. By the tweet's own guard ("first see if a benefic aspects it"), the leak is aspected by a benefic — though an 8th-lord aspect on the 2nd usually means income of the 8th-house kind (other people's money, inheritance, insurance, research) |
+| 9 | No single rule decides | Exactly | Rajkumar clears 1 of 9 cleanly (rule 6) and half of one more (rule 1) |
+
+4. The one finding worth acting on
+
+The entire wealth architecture rests on a single planet — and that planet collapses in D9.
+
+Mercury rules both the 2nd (Virgo) and the 11th (Gemini). It sits in the 2nd, exalted, conjunct the 10th lord Venus — a genuine 2–10–11 cluster in the wealth house, which is the strongest single testimony in the chart. But Mercury's D9 sign is Pisces — its debilitation sign, landing in D9's 6th (debt/service). Sundara Rajan's "D1 shows the promise, D9 shows if it holds" applies here in the sharpest possible way: the reference millionaire had a Vargottama 2nd lord; Rajkumar's 2nd lord swings from exalted to debilitated. Same for Saturn, own sign in D1 → Leo in D9.
+
+Read with rule 1, a coherent story emerges: 2, 10 and 11 lords all converge in the Lagna lord's nakshatra, the 11th holds exalted Rahu — earnings power is real and self-driven — while the 9th lord is isolated in H3 and both 9 and 10 are empty from Lagna. Earned, not inherited; capability outruns luck. That is precisely the "struggling man matched a wealth rule" shape of Chart 6.
+
+Timing (computed, computeVimshottariDasha): Moon in Ashlesha 3 → Rahu mahadasha 17 Mar 2010 – 17 Mar 2028, Rahu being the exalted 11th-house occupant — a gains-house dasha. Current antardasha Moon, 28 Aug 2025 – 27 Feb 2027, Moon in the 12th in own sign.
+
+5. Two data caveats you should know about
+
+1. Birth time is on a knife-edge for D9. Lagna 22.47° Leo → 4th navamsa → D9 lagna Libra at 06:00, but the boundary is at 23.33° Leo, crossed at roughly 06:03–06:04, after which D9 lagna becomes Scorpio. Sign-level D9 findings (Mercury in Pisces, Saturn in Leo) are robust; the D9 house numbers are not. Also, the repo stores an alternate Excel coordinate pair (23-55, 74-08) — re-running on those would shift degrees, and I did not compute that variant.
+2. This is classical-rule application on one chart, not a prediction — which is, fittingly, rule 9's own conclusion.
+
+Next, if useful: run the same nine tests across all 20 jataks in JATAKS_DATABASE.json and have the engine emit a pass/fail matrix — that's the exact experiment Sundara Rajan ran with 7 charts, and your repo already has the corpus.
+
+Ran your engine across all 20 jataks. 20 rows × 9 test columns, zero errors, every chart computed — 4 of the 20 have a stored Moon sign to cross-check, and that turned out to be the biggest finding in the run.
+
+Script: matrix.ts in the repo root, calling src/services/vedicAstroEngine.ts via tsx. Test definitions are the same nine, in the same order, from the earlier single-chart pass.
+
+The full 20 × 9 matrix
+
+✓ = pass · ✗ = fail. Thresholds stated below.
+
+| # | Jatak | Lagna | D9 lg | T12/9/10/11 linked | T29-10-11 fr Moon | T3door | T4Indu Lagna | T5Vargottama | T6weak rescued | T7multi-support | T8leak | T9mixed |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 001 | Priyansh Singh Chauhan | Cancer 21.07 | Cap | ✗ 2/4 | ✗ 2/3 | ✗ | ✗ | ✓ | ✗ | ✗ 1/4 | ✓ | ✓ |
+| 002 | Vishwaraj Singh Chauhan | Cancer 13.84 | Sco | ✗ 0/4 | ✗ 1/3 | ✗ | ✗ | ✓ | ✓ | ✗ 1/4 | ✓ | ✓ |
+| 003 | Mummy | Leo 0.45 ⚠ | Ari | ✗ 2/4 | ✗ 0/3 | ✗ | ✗ | ✗ | ✓ | ✗ 2/3 | ✓ | ✓ |
+| 004 | Rajkumar | Leo 22.47 | Lib | ✗ 2/4 | ✗ 1/3 | ✗ | ✗ | ✗ | ✓ | ✓ 2/3 | ✓ | ✓ |
+| 005 | Kanchi Jain | Gemini 11.28 | Cap | ✗ 1/4 | ✗ 1/3 | ✗ | ✓ | ✓ | ✓ | ✗ 1/4 | ✓ | ✓ |
+| 006 | Kiwangi Jain | Capricorn 18.38 | Gem | ✗ 1/4 | ✗ 1/3 | ✗ | ✗ | ✗ | ✓ | ✓ 2/4 | ✓ | ✓ |
+| 007 | Priyanka Jain | Virgo 23.97 | Leo | ✗ 1/4 | ✗ 1/3 | ✗ | ✗ | ✗ | ✓ | ✗ 1/3 | ✓ | ✓ |
+| 008 | Ajit Singh Chauhan | Leo 10.19 | Can | ✗ 0/4 | ✗ 1/3 | ✗ | ✗ | ✗ | ✓ | ✓ 2/3 | ✓ | ✓ |
+| 009 | Hunar Jain | Scorpio 18.78 | Sag | ✗ 1/4 | ✗ 1/3 | ✗ | ✗ | ✗ | ✓ | ✓ 4/4 | ✓ | ✓ |
+| 010 | Dhairya Bittu Arthuna | Aries 12.65 | Can | ✗ 2/4 | ✗ 0/3 | ✗ | ✗ | ✗ | ✓ | ✓ 2/3 | ✓ | ✓ |
+| 011 | Naman Shah | Capricorn 16.65 | Tau | ✗ 3/4 | ✗ 2/3 | ✗ | ✗ | ✓ | ✓ | ✗ 1/4 | ✗ LEAK | ✓ |
+| 012 | Jaya Sisodia | Leo 19.19 | Vir | ✗ 1/4 | ✗ 1/3 | ✗ | ✗ | ✗ | ✓ | ✓ 2/3 | ✓ | ✓ |
+| 013 | Jyoti Chauhan | Cancer 16.70 | Sag | ✗ 0/4 | ✗ 2/3 | ✗ | ✗ | ✗ | ✓ | ✓ 2/4 | ✓ | ✓ |
+| 014 | Priyraj Singh Ranawat | Capricorn 1.07 ⚠ | Cap | ✗ 3/4 | ✗ 0/3 | ✗ | ✗ | ✓ | ✓ | ✗ 1/4 | ✓ | ✓ |
+| 015 | Priyawrit Singh Ranawat | Libra 6.15 | Sco | ✗ 0/4 | ✗ 1/3 | ✗ | ✓ | ✗ | ✓ | ✗ 1/4 | ✓ | ✓ |
+| 016 | Swami Rajeev Anand | Aries 27.11 | Sag | ✗ 1/4 | ✗ 2/3 | ✗ | ✗ | ✗ | ✓ | ✓ 3/3 | ✓ | ✓ |
+| 017 | Arpit | Libra 10.78 | Cap | ✗ 0/4 | ✗ 1/3 | ✗ | ✗ | ✗ | ✓ | ✗ 0/4 | ✓ | ✓ |
+| 018 | Anukrati Sharma | Taurus 21.91 | Can | ✗ 1/4 | ✗ 0/3 | ✗ | ✓ | ✓ | ✓ | ✓ 2/3 | ✓ | ✓ |
+| 019 | Parshvi Sharma | Virgo 0.68 ⚠ | Cap | ✗ 2/4 | ✗ 2/3 | ✗ | ✗ | ✗ | ✓ | ✗ 0/3 | ✓ | ✓ |
+| 020 | Premlata Jain | Virgo 21.76 | Can | ✗ 2/4 | ✗ 2/3 | ✗ | ✗ | ✓ | ✓ | ✓ 2/3 | ✓ | ✓ |
+
+⚠ = Ascendant within 1.00° of a sign boundary (003 at 0.45°, 019 at 0.68°, 014 at 1.07°) — Lagna, and therefore every house number in that row, is knife-edge on the recorded birth time.
+
+Per-test tallies
+
+| Test | PASS | FAIL | Error | Best case in corpus |
+|---|---|---|---|---|
+| T1 · 2/9/10/11 lords linked to Lagna lord | 0/20 | 20 | 0 | 3/4 — Naman Shah (011), Priyraj (014) |
+| T2 · 9th, 10th, 11th all occupied from the Moon | 0/20 | 20 | 0 | 2/3 — eight charts |
+| T3 · money through a door (spouse / father / self-made) | 0/20 | 20 | 0 | none — not one chart |
+| T4 · Indu Lagna holds a benefic | 3/20 | 17 | 0 | Kanchi Jain (005), Priyawrit (015), Anukrati (018) |
+| T5 · 2L / 9L / 10L Vargottama | 7/20 | 13 | 0 | 001, 002, 005, 011, 014, 018, 020 |
+| T6 · every debilitated wealth lord rescued | 19/20 | 1 | 0 | only 001's Sun is unrescued |
+| T7 · ≥2 of the wealth lords dignified or in wealth houses | 10/20 | 10 | 0 | 009 and 016 at 4/4 and 3/3 |
+| T8 · no raw 2L–8L leak | 19/20 | 1 | 0 | 011 is the only LEAK |
+| T9 · mixed verdict (no single rule decides) | 20/20 | 0 | 0 | 020 most balanced at 4P/4F |
+
+What each failure pattern actually means
+
+T3 at 0/20 is the headline. The "door" rule needs an exact triple co-location — both the 7th and 11th lords in the 2nd; or 9th and 11th lords in the same D9 house; or the Lagna and 10th lords both in the 11th. Across 20 charts the closest anyone comes is one half of a pair: 004 has 11L in H2 but 7L in H6; 016 has 7L in H2 but 11L in H9; 015 has 7L in H2 but 11L in H12. So the rule as stated is near-unsatisfiable — it isn't measuring wealth, it's measuring rarity.
+
+T1 at 0/20 with a ceiling of 3/4. Counting a lord as "linked" when it shares a house, aspects, or shares a nakshatra with the Lagna lord still never closes all four. Wealth lords are structurally spread — 2L and 11L usually share a ruler, 9L and 10L rarely share a contact with the 1L. Under the thread's own honest framing ("what doesn't hold up"), this is the strongest single result in the run.
+
+T2 at 0/20 — and this is corroboration, not contradiction. No chart fills the 9th, 10th and 11th from the Moon. Rajkumar fills only the 9th (Jupiter in Pisces); his 10th and 11th from the Moon (Aries, Taurus) are empty. Exactly the pattern Sundara Rajan reported in Charts 6 and 7.
+
+T6 (19/20) and T8 (19/20) are the weak tests. They pass by default: most charts simply have no debilitated wealth lord, and most have no 2L–8L conjunction to begin with. A test with a ~95% pass rate carries almost no discriminating power. Only two cells in the whole 20×9 grid are real hits: 001 (debilitated Sun as 2L with no rescue — no exaltation/own-sign dispositor, no benefic aspect on the 2nd) and 011 Naman Shah (2L Saturn conjunct 8L Sun in the 3rd, no benefic on the 2nd — a textbook open leak). Those two are the charts the thread's rules actually flag.
+
+T5 (7/20) is the most useful test in the set. It has a plausible base rate and it splits the corpus. Rajkumar (004) is a clean negative here, which is what made his case interesting: 2L Mercury goes exalted→debilitated in D9 rather than holding its sign.
+
+T4 (3/20) is the harshest of the arithmetic rules — the Indu Lagna lands in an empty sign 17 times out of 20, and in 004 it lands on Mars, a malefic.
+
+T7 (10/20) is a coin flip, which is roughly what you want from a soft breadth test.
+
+Two data-integrity findings you should act on
+
+1. Four of the six stored Moon signs disagree with the engine.
+
+| Jatak | Stored | Computed |
+|---|---|---|
+| 004 Rajkumar | Cancer | Cancer — match |
+| 007 Priyanka Jain | Taurus | Virgo |
+| 017 Arpit | Libra | Pisces |
+| 018 Anukrati Sharma | Cancer | Sagittarius |
+| 019 Parshvi Sharma | Gemini | Virgo |
+
+A Moon off by two to three signs is not a rounding error — it is ~30–90° of longitude. Either those moonRashi fields were entered by hand from a different source, or one of the two is wrong. Since T2 and T4 both hang entirely off the Moon's sign, every Moon-based verdict in those four rows should be treated as unconfirmed until that's reconciled. Rajkumar's stored value matching is the one piece of independent confirmation in the set.
+
+2. Three Lagnas sit within a degree of a sign boundary (003, 014, 019). For those rows the house numbers are not robust to a few minutes of birth-time error — and D9 house numbers shift even earlier, since a navamsa boundary arrives every 3°20′ of Ascendant (Rajkumar crosses his at ~06:03).
+
+Stated conventions and tolerances
+
+- TZ = +5.5 (IST) for all 20 — every place in the file is in India. Assumption, stated.
+- Coordinates parsed verbatim from the repo's stored strings. No geocoding, so a bad stored coordinate propagates.
+- Sidereal = tropical − linear Lahiri ayanamsa (23.12°–24.15° across these birth years).
+- Engine accuracy: ±1–2° per its own header (Schlyter, 1900–2100). Rashi calls within 1° of a boundary are flagged, not asserted.
+- Benefics = Jupiter, Venus, Mercury, Moon. Whole-sign Parashari aspects with specials: Mars 4/7/8, Jupiter 5/7/9, Saturn 3/7/10, Rahu/Ketu 5/7/9.
+- Dignity uses the repo's own vDignity() tables, including its Rahu-exalted-in-Gemini convention.
+- "Linked" (T1) = same house or mutual aspect or same nakshatra.
+- T6 rescue: R1 = dispositor of the debilitation sign is exalted/own-sign; R2 = a natural benefic aspects that house.
+
+rajkumar_9tests_matrix.csv — 20 data rows, 39 columns (9 verdicts + 9 computed values + 9 detail strings + identifiers): rajkumar_9tests_matrix.csv
+
+Downloading this CSV needs Plus: https://www.genspark.ai/pricing?offer=export — the full matrix, tallies, and every detail string are reproduced in the tables above.
+
+What this run adds up to
+
+I have no wealth ground truth for these 20 people, so I can't score the rules against outcomes the way Sundara Rajan could with 7 classified lives. What the matrix does establish is a base-rate critique: three of the nine rules are effectively unsatisfiable on this corpus (T1, T2, T3 at 0/20), and two pass 95% of the time by default (T6, T8). Only T4, T5, T7 have a usable spread. That is exactly the thread's own closing verdict — "7 charts can't prove a rule. But they can teach us how to look" — except the answer from 20 charts is blunter: most of these rules don't fail on some charts, they fail on nearly all of them. Two charts, 001 and 011, are the ones the surviving rules genuinely mark.
+
+Worth doing next: tag the 20 jataks with a known outcome tier (self-made / inherited / salaried / struggling) — your relationship field already hints at family clustering — and re-run so the matrix produces a hit rate rather than a pass rate. That is the version of this experiment that could actually be published.
+
+Done — and the result is more interesting than the shakier "hit rate" I proposed. I did not invent wealth labels for 20 real people; instead I built the test that needs no labels and answers the question your matrix actually raised.
+
+The substitution: instead of "does this rule predict wealth," I asked "is this rule rare or common?" Each of the nine rules was re-evaluated on 200,000 synthetic charts under two null models, using the same engine helpers (vHouse, vDignity, d9Sign, vNakIdx) so nothing was re-implemented:
+
+- N1 structural — Lagna uniform over 12 signs, every planet longitude uniform over 360°. Tests pure geometry.
+- N2 permutation — planet longitudes from one randomly drawn real chart, Lagna from a different randomly drawn real chart. Keeps real planet clustering and the real Lagna distribution; destroys only the true Lagna–planet coupling.
+
+If a rule's observed rate tracks reality, it should sit clearly above N2. It doesn't — for any of the nine.
+
+The nine rules against both nulls
+
+| Rule | OBS (n=20) | N1 | N2 | p vs N2 | bits | Verdict |
+|---|---|---|---|---|---|---|
+| T1 · 2/9/10/11 lords linked to Lagna lord | 0.0% | 0.9% | 0.3% | 1.000 | 0.00 | geometrically rare |
+| T2 · 9/10/11 all filled from the Moon | 0.0% | 9.9% | 0.0% | 1.000 | 0.00 | geometrically rare |
+| T3 · money through a door | 0.0% | 11.0% | 6.7% | 0.642 | 0.00 | rare, no signal |
+| T4 · Indu Lagna holds a benefic | 15.0% | 28.0% | 23.2% | 0.596 | 0.61 | below null |
+| T5 · 2L/9L/10L vargottama | 35.0% | 26.8% | 29.4% | 0.625 | 0.93 | at null |
+| T6 · debilitated wealth lord rescued | 95.0% | 86.9% | 91.8% | 1.000 | 0.29 | trivial |
+| T7 · ≥2 wealth lords strong/in wealth house | 50.0% | 49.4% | 46.3% | 0.824 | 1.00 | coin flip at null |
+| T8 · no raw 2L–8L leak | 95.0% | 94.6% | 92.4% | 1.000 | 0.29 | trivial |
+| T9 · mixed verdict | 100.0% | 99.8% | 100.0% | — | 0.00 | tautology |
+
+bits = Shannon discrimination of the observed split (1.00 = perfect 50/50, 0.00 = never varies). Nulls at N = 200,000 each.
+
+Three things this changes about the earlier read
+
+1. My own "T4/T5/T7 are the usable three" conclusion was wrong, and I should correct it. High entropy is not evidence. T7 has the maximum bits score (1.00) and sits dead on the null (50.0% observed vs 46.3% expected, p = 0.824). It splits the corpus in half the way a coin does. T5 likewise: 35% vs 29.4%, p = 0.625. Those rules have usable spread, but that spread carries no demonstrable signal. Spread and validity are different things, and in the last reply I conflated them.
+
+2. T1, T2 and T3 at 0/20 are not evidence against the rules — they're evidence the sample cannot test them. T1 passes at 0.3% under the permutation null; at n = 20 the expected count is 0.06 charts. T2 expects 0.0. Zero observed is exactly what the null predicts, so p = 1.000 — the result is uninformative, not damning. This is a zero-power problem: a rule with a 0.3% base rate needs a sample in the thousands before a 20-chart run could distinguish anything. My previous framing ("they fail on nearly all of them") was rhetorically neat and statistically empty.
+
+3. T2 exposes something genuinely real about charts, though not about wealth. Its N1 rate is 9.9% but its N2 rate is 0.0% — the sharpest divergence in the table. Under random longitudes, occupying three consecutive houses from the Moon happens 1 in 10. With real planetary clustering (Mercury hugging the Sun, stelliums, the Rahu–Ketu axis) it essentially never happens. So T2's structural rarity is a property of how planets actually gather in the sky, not of wealth. The rule is measuring astronomy, not money.
+
+T9 is vacuous as a test — with eight binary rules, "mixed" is near-certain by construction (null rate 100.0%). It should be dropped from the set; it restates arithmetic.
+
+Which charts the surviving rules flag — and why even that dissolves
+
+Scoring the 20 on T4/T5/T7 only (max 3):
+
+| Score | Charts |
+|---|---|
+| 3/3 | jatak_018 Anukrati Sharma |
+| 2/3 | jatak_020 Premlata Jain, jatak_005 Kanchi Jain |
+| 1/3 | 13 charts (001, 002, 004, 006, 008–014, 015, 016) |
+| 0/3 | jatak_003, 007, 017, 019 |
+
+The one 3/3 chart is within chance. Under the null, P(all three) = 0.232 × 0.294 × 0.463 ≈ 3.2%, so 20 charts should produce 0.6 such charts; you observed 1. Same for 2/3 (13% each, expected 2.6, observed 2). The distribution is {0: 4, 1: 13, 2: 2, 3: 1} — indistinguishable from what randomness yields.
+
+And the top-scoring chart rests on a contested input. jatak_018 is one of the four Moon-sign mismatches from the last run: stored Cancer, computed Sagittarius. T4 depends entirely on the Moon's sign — so the single most "flagged" chart in the corpus has a verdict that would flip if the stored Moon is wrong. Also note jatak_005's T4 pass and jatak_004's T4 fail both inherit the same Moon dependency, and jatak_014's T5 pass and jatak_019's 0/3 sit on Lagnas within ~1° of a boundary.
+
+The actual verdict on the thread
+
+Sundara Rajan's honest instinct — "7 charts can't prove a rule, but they can teach us how to look" — survives this. What doesn't survive is either direction of the argument I offered earlier. The nine rules are neither confirmed nor refuted by 20 charts: three are too rare to test at this n, two pass by default and can't distinguish anyone, three split charts the way coin flips do, and one is a tautology. Pass-rate analysis is simply the wrong instrument. The right one is outcome-conditional: P(wealth | rule passes) versus P(wealth | rule fails), which needs labeled outcomes and a sample large enough to carry them.
+
+That is the honest remaining step, and it's the one I can't take unilaterally — tagging these 20 people as self-made / inherited / salaried / struggling is your knowledge, not derivable from the repo (no income, net-worth, or outcome field exists anywhere in src/data, the fixtures, or the Supabase seeds). Two ways forward:
+
+- Give me outcome tiers for even a subset and I'll run the conditional version — odds ratios with confidence intervals, and the rare-rule tests at whatever n you actually have.
+- Keep it structural. The null-model harness is reusable as a general rule-audit for the app: any new yogic rule you add can be scored for rarity before it reaches users, which is a genuinely useful gate independent of labels.
+
+Files: rajkumar_9tests_matrix.csv — the 20 × 9 verdict matrix with computed values and detail strings. Downloading it needs Plus: https://www.genspark.ai/pricing?fromurl=export_wall — the full matrix, tallies and null-model results are all reproduced in the tables above. The harness is nullmodel.ts (rule evaluator + both nulls) and matrix.ts (observed run) in the repo working tree, with nullstats.py producing the table.

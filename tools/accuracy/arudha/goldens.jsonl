@@ -1,0 +1,21 @@
+// Golden corpus — Arudha Pada reference cases. Authority: BPHS 29.4-5, Jaimini Sutras 1.1.30-32. Convention: jaimini-arudha-v3-four-distance.
+{"asc":0,"house":1,"lordSign":0,"expectedPada":9,"dist":1,"exceptionApplied":true,"provenance":"BPHS 29.4-5 dist-1 exception: lord in own sign, raw=target(0), correction +9 → pada 9 (Capricorn)"}
+{"asc":3,"house":1,"lordSign":3,"expectedPada":0,"dist":1,"exceptionApplied":true,"provenance":"BPHS 29.4-5 dist-1 exception: target=3, correction +9 → (3+9)%12=0 (Aries)"}
+{"asc":0,"house":1,"lordSign":1,"expectedPada":2,"dist":2,"exceptionApplied":false,"provenance":"Jaimini Sutras 1.1.30-32 dist-2: target=0, raw=(0+2)%12=2 (Gemini)"}
+{"asc":0,"house":1,"lordSign":2,"expectedPada":4,"dist":3,"exceptionApplied":false,"provenance":"Jaimini Sutras 1.1.30-32 dist-3: target=0, raw=(0+4)%12=4 (Leo)"}
+{"asc":0,"house":1,"lordSign":3,"expectedPada":3,"dist":4,"exceptionApplied":true,"provenance":"BPHS 29.4-5 dist-4 exception: target=0, raw would be 7th (6), correction +3 → (0+3)%12=3 (Cancer)"}
+{"asc":6,"house":1,"lordSign":9,"expectedPada":9,"dist":4,"exceptionApplied":true,"provenance":"BPHS 29.4-5 dist-4 exception: target=6, correction +3 → (6+3)%12=9 (Capricorn)"}
+{"asc":0,"house":1,"lordSign":4,"expectedPada":8,"dist":5,"exceptionApplied":false,"provenance":"Jaimini Sutras 1.1.30-32 dist-5: target=0, raw=(0+8)%12=8 (Sagittarius)"}
+{"asc":0,"house":1,"lordSign":5,"expectedPada":10,"dist":6,"exceptionApplied":false,"provenance":"Jaimini Sutras 1.1.30-32 dist-6: target=0, raw=(0+10)%12=10 (Aquarius)"}
+{"asc":0,"house":1,"lordSign":6,"expectedPada":3,"dist":7,"exceptionApplied":true,"provenance":"BPHS 29.4-5 dist-7 exception: target=0, raw loops to 1st (0), correction +3 → (0+3)%12=3 (Cancer)"}
+{"asc":9,"house":1,"lordSign":3,"expectedPada":0,"dist":7,"exceptionApplied":true,"provenance":"BPHS 29.4-5 dist-7 exception: target=9, lordSign=3, dist=((3-9+12)%12)+1=7, correction +3 → (9+3)%12=0 (Aries)"}
+{"asc":0,"house":1,"lordSign":7,"expectedPada":2,"dist":8,"exceptionApplied":false,"provenance":"Jaimini Sutras 1.1.30-32 dist-8: target=0, raw=(0+14)%12=2 (Gemini)"}
+{"asc":0,"house":1,"lordSign":8,"expectedPada":4,"dist":9,"exceptionApplied":false,"provenance":"Jaimini Sutras 1.1.30-32 dist-9: target=0, raw=(0+16)%12=4 (Leo)"}
+{"asc":0,"house":1,"lordSign":9,"expectedPada":3,"dist":10,"exceptionApplied":true,"provenance":"BPHS 29.4-5 dist-10 exception: target=0, raw would be 7th (6), correction +3 → (0+3)%12=3 (Cancer)"}
+{"asc":0,"house":3,"lordSign":11,"expectedPada":5,"dist":10,"exceptionApplied":true,"provenance":"BPHS 29.4-5 dist-10 exception: target=(0+3-1)%12=2, lordSign=11, dist=((11-2+12)%12)+1=10, correction +3 → (2+3)%12=5 (Leo)"}
+{"asc":0,"house":1,"lordSign":10,"expectedPada":8,"dist":11,"exceptionApplied":false,"provenance":"Jaimini Sutras 1.1.30-32 dist-11: target=0, raw=(0+20)%12=8 (Sagittarius)"}
+{"asc":0,"house":1,"lordSign":11,"expectedPada":10,"dist":12,"exceptionApplied":false,"provenance":"Jaimini Sutras 1.1.30-32 dist-12: target=0, raw=(0+22)%12=10 (Aquarius)"}
+{"asc":4,"house":5,"lordSign":7,"expectedPada":6,"dist":12,"exceptionApplied":false,"provenance":"Jaimini Sutras 1.1.30-32 dist-12 variety: target=(4+5-1)%12=8, dist=((7-8+12)%12)+1=12, raw=(8+22)%12=6 (Virgo)"}
+{"asc":11,"house":12,"lordSign":5,"expectedPada":0,"dist":8,"exceptionApplied":false,"provenance":"Jaimini Sutras 1.1.30-32 dist-8 variety: target=(11+12-1)%12=10, dist=((5-10+12)%12)+1=8, raw=(10+14)%12=0 (Aries)"}
+{"asc":2,"house":4,"lordSign":6,"expectedPada":7,"dist":2,"exceptionApplied":false,"provenance":"Jaimini Sutras 1.1.30-32 dist-2 variety: target=(2+4-1)%12=5, dist=((6-5+12)%12)+1=2, raw=(5+2)%12=7 (Scorpio)"}
+{"asc":7,"house":3,"lordSign":10,"expectedPada":11,"dist":2,"exceptionApplied":false,"provenance":"Jaimini Sutras 1.1.30-32 dist-2 variety: target=(7+3-1)%12=9, dist=((10-9+12)%12)+1=2, raw=(9+2)%12=11 (Pisces)"}

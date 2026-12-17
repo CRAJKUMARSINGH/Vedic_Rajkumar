@@ -25,7 +25,10 @@ const KPSystemPage = () => {
     const coords = parseCoords(data.location);
     setRawBirth(data);
     try {
-      const chart = calculateKPChart(data.date, data.time, coords.lat, coords.lon);
+      const [y, mo, d] = data.date.split('-').map(Number);
+      const [h, mi] = data.time.split(':').map(Number);
+      const birthDate = new Date(y, mo - 1, d, h, mi, 0, 0);
+      const chart = calculateKPChart(birthDate, coords.lat, coords.lon);
       setKpChart(chart);
     } catch {
       setKpChart(null);

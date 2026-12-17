@@ -1,0 +1,6 @@
+.private/
+outputs/
+dist/
+.env
+.env.*
+**/JATAKS_DATABASE.json

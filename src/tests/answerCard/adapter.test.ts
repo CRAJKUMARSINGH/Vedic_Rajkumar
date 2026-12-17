@@ -15,14 +15,13 @@ const AS_OF = '2026-10-24';
 
 describe('resolveJatak', () => {
   it('finds a person by full name', () => {
-    const j = resolveJatak('Premlata Jain');
+    const j = resolveJatak('Surabhi Sharma');
     expect(j?.id).toBe('jatak_020');
   });
 
-  it('finds a person by alias, case- and punctuation-insensitively', () => {
-    expect(resolveJatak('Premlata')?.id).toBe('jatak_020');
-    expect(resolveJatak('premlataji')?.id).toBe('jatak_020');
-    expect(resolveJatak('  MUMMY  JAIN ')?.id).toBe('jatak_020');
+  it('finds a person case- and punctuation-insensitively', () => {
+    expect(resolveJatak('  SURABHI   SHARMA  ')?.id).toBe('jatak_020');
+    expect(resolveJatak('surabhi-sharma')?.id).toBe('jatak_020');
   });
 
   it('returns null for an unknown person', () => {
@@ -30,7 +29,7 @@ describe('resolveJatak', () => {
   });
 
   it('exposes every seed entry', () => {
-    expect(allJataks().length).toBeGreaterThanOrEqual(20);
+    expect(allJataks().length).toBeGreaterThanOrEqual(19);
     for (const j of allJataks()) {
       expect(j.id).toMatch(/^jatak_\d{3}$/);
       expect(j.dateOfBirth).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -48,16 +47,16 @@ describe('helpers', () => {
   });
 
   it('slugifies to the directory names used under public/answers', () => {
-    expect(slugify('Premlata Jain')).toBe('premlata-jain');
+    expect(slugify('Surabhi Sharma')).toBe('surabhi-sharma');
     expect(slugify('  Priyansh Singh Chauhan ')).toBe('priyansh-singh-chauhan');
   });
 
   it('carries the seed bank birth data through to the subject', () => {
-    const s = toSubject(resolveJatak('Premlata Jain')!);
+    const s = toSubject(resolveJatak('Surabhi Sharma')!);
     expect(s.jatak_id).toBe('jatak_020');
-    expect(s.dob).toBe('1974-11-08');
-    expect(s.tob).toBe('04:35');
-    expect(s.lat).toBeCloseTo(23.84);
+    expect(s.dob).toBe('1999-02-16');
+    expect(s.tob).toBe('15:15');
+    expect(s.lat).toBeCloseTo(24.59);
     expect(s.tz).toBe('Asia/Kolkata');
   });
 });

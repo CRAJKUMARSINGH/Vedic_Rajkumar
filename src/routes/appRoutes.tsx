@@ -94,6 +94,8 @@ const PricingPage = lazy(() => import('@/pages/PricingPage'));
 const KanchiPage = lazy(() => import('@/pages/KanchiPage'));
 const NakshatraPrecautionsPage = lazy(() => import('@/pages/NakshatraPrecautionsPage'));
 const MyReadingsPage = lazy(() => import('@/pages/MyReadingsPage'));
+const ExpertReadingsPage = lazy(() => import('@/pages/expertReadings/ExpertReadingsPage'));
+const ExpertArticlePage = lazy(() => import('@/pages/expertReadings/ExpertArticlePage'));
 const KundliComparePage = lazy(() => import('@/pages/KundliComparePage'));
 const WeddingMuhuratPage = lazy(() => import('@/pages/WeddingMuhuratPage'));
 const DashaTimelinePage = lazy(() => import('@/pages/DashaTimelinePage'));
@@ -218,6 +220,8 @@ export const APP_ROUTES: AppRoute[] = [
   route('/vidhya-karma', <VidhyaKarmaDarshanPage />),
   route('/nakshatra-precautions', <NakshatraPrecautionsPage />),
   route('/my-readings', <ProtectedRoute><MyReadingsPage /></ProtectedRoute>),
+  route('/expert-readings', <ExpertReadingsPage />),
+  route('/expert-readings/:slug', <ExpertArticlePage />),
   route('/index', <IndexPage />),
   route('/vedic-a', <VedicAPage />),
   route('/priyansh-joining-muhurat', <PriyanshMuhuratPage />),

@@ -112,7 +112,7 @@ ${tableRows}
 (async () => {
   const dbPath = path.resolve('jataks', 'JATAKS_DATABASE.json');
   const db = JSON.parse(fs.readFileSync(dbPath, 'utf-8')) as any;
-  const targetNames = ['Jyoti Chauhan', 'Rajkumar', 'Vishwaraj Singh Chauhan', 'Priyansh Singh Chauhan', 'Priyanka Jain'];
+  const targetNames = ['Jyoti Chauhan', 'Rajkumar', 'Vishwaraj Singh Chauhan', 'Priyansh Singh Chauhan'];
 
   const parasharPath = path.resolve('Parashar Lite charts', 'birth_chart_comparison.html');
   const parasharData = parseParasharHTML(parasharPath);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, TrendingUp } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -7,6 +7,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SEO } from '@/components/SEO';
 import { format, addYears } from 'date-fns';
+import { computeFavorableWindows } from '@/services/unifiedEventEngine';
+import { calculateYoginiDasha } from '@/services/yoginiDashaService';
+import { calculateCompletePlanetaryPositions } from '@/services/ephemerisService';
+import type { DashaPeriod } from '@/types/dasha';
 
 // Vimshottari Dasha sequence and years
 const DASHA_SEQUENCE = [
@@ -23,7 +27,7 @@ const DASHA_SEQUENCE = [
 
 const MARRIAGE_PLANETS = new Set(['Venus', 'Jupiter']);
 
-interface DashaPeriod {
+interface TimelinePeriod {
   planet: string;
   startDate: Date;
   endDate: Date;
@@ -31,10 +35,10 @@ interface DashaPeriod {
   isMarriage: boolean;
 }
 
-function calcDashas(birthDate: Date, startPlanet: string): DashaPeriod[] {
+function calcDashas(birthDate: Date, startPlanet: string): TimelinePeriod[] {
   const today = new Date();
   const startIdx = DASHA_SEQUENCE.findIndex(d => d.planet === startPlanet);
-  const periods: DashaPeriod[] = [];
+  const periods: TimelinePeriod[] = [];
   let cur = new Date(birthDate);
 
   for (let i = 0; i < DASHA_SEQUENCE.length * 2; i++) {
@@ -60,7 +64,7 @@ const SAMPLE_BRIDE: PersonForm = { name: 'Kanchi Jain', dob: '2001-03-15', start
 
 interface Window { from: Date; to: Date; score: number; brideState: string; groomState: string; }
 
-function findWindows(bride: DashaPeriod[], groom: DashaPeriod[]): Window[] {
+function findWindows(bride: TimelinePeriod[], groom: TimelinePeriod[]): Window[] {
   const windows: Window[] = [];
   const today = new Date();
   const horizon = addYears(today, 10);
@@ -88,10 +92,14 @@ const PLANET_COLOR: Record<string, string> = {
   Saturn: 'bg-blue-500', Mercury: 'bg-green-500', Ketu: 'bg-gray-500',
 };
 
+/** Year-planner segment colour: green ≥ 70, amber 40–69, red < 40. */
+const plannerColor = (score: number): string =>
+  score >= 70 ? 'bg-emerald-500' : score >= 40 ? 'bg-amber-500' : 'bg-rose-500';
+
 export default function DashaTimelinePage() {
   const [bride, setBride] = useState<PersonForm>(EMPTY);
   const [groom, setGroom] = useState<PersonForm>(EMPTY);
-  const [result, setResult] = useState<{ bride: DashaPeriod[]; groom: DashaPeriod[]; windows: Window[] } | null>(null);
+  const [result, setResult] = useState<{ bride: TimelinePeriod[]; groom: TimelinePeriod[]; windows: Window[] } | null>(null);
 
   const canCalc = bride.name && bride.dob && groom.name && groom.dob;
 
@@ -105,6 +113,39 @@ export default function DashaTimelinePage() {
   }
 
   const fmt = (d: Date) => format(d, 'MMM yyyy');
+
+  // Year planner (Feature 4) — 12-month favorable-window strip for the bride.
+  // Combines the bride's Vimshottari periods with a Yogini series derived from
+  // her natal Moon longitude. Sade Sati is not wired in this view (the marriage
+  // finder only captures a date of birth, not a natal chart), so it stays
+  // inactive; missing SAV months default to neutral inside the engine.
+  const yearPlanner = useMemo(() => {
+    if (!result) return null;
+    const vimshottariPeriods: DashaPeriod[] = result.bride.map(d => ({
+      system: 'vimshottari',
+      lord: d.planet,
+      level: 'maha',
+      start: d.startDate.toISOString(),
+      end: d.endDate.toISOString(),
+    }));
+
+    let yoginiPeriods: DashaPeriod[] = [];
+    try {
+      const pos = calculateCompletePlanetaryPositions(bride.dob, '12:00');
+      yoginiPeriods = calculateYoginiDasha(pos.moon.sidereal, new Date(bride.dob)).periods;
+    } catch {
+      yoginiPeriods = [];
+    }
+
+    const year = new Date().getFullYear();
+    return {
+      year,
+      windows: computeFavorableWindows(
+        { vimshottariPeriods, yoginiPeriods, sadeSatiActive: false, savTransitScores: {} },
+        year,
+      ),
+    };
+  }, [result, bride.dob]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -167,6 +208,33 @@ export default function DashaTimelinePage() {
 
         {result && (
           <div className="space-y-6">
+            {/* Year planner strip — 12-month favorable windows */}
+            {yearPlanner && (
+              <div className="rounded-lg border border-white/10 bg-[#111722] p-5">
+                <h3 className="text-sm font-bold text-white uppercase tracking-wide mb-1">
+                  Year Planner — {yearPlanner.year}
+                </h3>
+                <p className="text-[11px] text-slate-400 mb-4">
+                  Unified Vimshottari + Yogini + Ashtakavarga scoring (green ≥ 70 · amber 40–69 · red &lt; 40)
+                </p>
+                <div className="flex gap-1">
+                  {yearPlanner.windows.map(w => (
+                    <div key={w.start} className="flex-1 min-w-0">
+                      <div
+                        className={`h-6 rounded ${plannerColor(w.score)}`}
+                        title={`${w.label.en} · ${w.score}/100`}
+                        aria-label={`${w.label.en}, score ${w.score} of 100`}
+                      />
+                      <div className="mt-1 text-center text-[10px] text-slate-400">
+                        {format(new Date(w.start), 'MMM')}
+                      </div>
+                      <div className="text-center text-[10px] text-slate-500">{w.score}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Current Dasha cards */}
             <div className="grid gap-4 md:grid-cols-2">
               {[

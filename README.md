@@ -258,7 +258,7 @@ Supabase  ── optional: auth, database, storage, vector store
 
 - [ ] KP System (Krishnamurti Paddhati) — cuspal sublord precision
 - [ ] Jaimini — Karaka, Padakrama, Chara Dasha
-- [ ] Lal Kitab — red-book style remedies
+- Lal Kitab preview — fixed-Aries chart, remedy coverage, and source labels. [Frame, tables and limits](docs/accuracy/LAL_KITAB.md)
 - [ ] Varshaphal / Tajik — annual solar charts
 - [ ] Nadi Astrology + Nakshatra-based synthesis
 - [ ] Vaastu Assessment (direction · compass · dosha flags)

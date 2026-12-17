@@ -354,7 +354,7 @@ const MatchMaking = () => {
   const loadSampleData = () => {
     setInlineError(null);
     setMalePartner({ name: 'Rajkumar', dateOfBirth: '1963-09-15', timeOfBirth: '06:00', placeOfBirth: 'Aspur, Rajasthan' });
-    setFemalePartner({ name: 'Priyanka', dateOfBirth: '1984-10-23', timeOfBirth: '05:50', placeOfBirth: 'Ahmedabad, Gujarat' });
+    setFemalePartner({ name: 'Sample', dateOfBirth: '1990-05-15', timeOfBirth: '10:30', placeOfBirth: 'Jaipur, Rajasthan' });
     setSelectedMaleProfileId(undefined);
     setSelectedFemaleProfileId(undefined);
   };

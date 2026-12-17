@@ -276,6 +276,16 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     icon: '👶',
     category: 'timing',
   },
+  {
+    path: '/birth-time-rectification',
+    label: 'Birth Time Rectification',
+    labelHi: 'जन्म समय संशोधन',
+    description: 'Rectify an uncertain birth time by matching known life events to dasha significators',
+    descriptionHi: 'ज्ञात जीवन-घटनाओं को दशा से मिलाकर अनिश्चित जन्म समय का संशोधन',
+    icon: '⏱️',
+    category: 'timing',
+    isNew: true,
+  },
 
   // ── Daily & muhurat ──
   {
@@ -509,8 +519,8 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     path: '/lal-kitab',
     label: 'Lal Kitab',
     labelHi: 'लाल किताब',
-    description: 'Lal Kitab predictions and totke remedies',
-    descriptionHi: 'लाल किताब भविष्यवाणी और टोटके',
+    description: 'Preview fixed-Aries charts and explore source-tagged Lal Kitab remedies',
+    descriptionHi: 'स्थिर मेष चक्र और स्रोत-सहित लाल किताब उपायों का पूर्वावलोकन',
     icon: '📖',
     category: 'advanced-classical',
   },
@@ -859,6 +869,17 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     descriptionHi: 'आपकी सहेजी कुंडली और रीडिंग',
     icon: '📚',
     category: 'platform',
+  },
+  {
+    path: '/expert-readings',
+    label: 'Expert Readings',
+    labelHi: 'विशेषज्ञ रीडिंग',
+    description: 'Curated readings of classical Jyotish rules, re-tested against the engine',
+    descriptionHi: 'शास्त्रीय ज्योतिष नियमों की चयनित रीडिंग, इंजन पर पुनः परीक्षित',
+    icon: '📜',
+    category: 'platform',
+    badge: 'New',
+    isNew: true,
   },
   {
     path: '/enterprise',

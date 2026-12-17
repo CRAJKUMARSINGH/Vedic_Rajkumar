@@ -1,3 +1,4 @@
+import { houseForQuestionPrompt } from '@/lib/intake/houseQuestions';
 /**
  * Unified Question / Prashna Analysis Service
  *
@@ -155,6 +156,8 @@ const CATEGORY_KEYWORDS: { house: number; words: string[] }[] = [
   {
     house: 1,
     words: [
+      'personal direction',
+      'व्यक्तिगत दिशा',
       'overall health',
       'recover',
       'recovery',
@@ -172,6 +175,8 @@ const CATEGORY_KEYWORDS: { house: number; words: string[] }[] = [
   {
     house: 2,
     words: [
+      'family resources',
+      'पारिवारिक संसाधन',
       'paisa', 'paise', 'dhan', 'kamai', 'tankha',
       'family finances',
       'fixed deposit',
@@ -192,6 +197,10 @@ const CATEGORY_KEYWORDS: { house: number; words: string[] }[] = [
   {
     house: 3,
     words: [
+      'short trip',
+      'छोटी यात्रा',
+      'writing project',
+      'लेखन परियोजना',
       'communication skill',
       'brave step',
       'brother',
@@ -208,6 +217,8 @@ const CATEGORY_KEYWORDS: { house: number; words: string[] }[] = [
   {
     house: 4,
     words: [
+      'property purchase',
+      'संपत्ति खरीद',
       "mother's health",
       "mother's",
       'buy a new house',
@@ -231,6 +242,10 @@ const CATEGORY_KEYWORDS: { house: number; words: string[] }[] = [
   {
     house: 5,
     words: [
+      'creative studies',
+      'रचनात्मक अध्ययन',
+      'planning for children',
+      'संतान की योजना',
       'first child',
       'final exam',
       'propose',
@@ -252,6 +267,10 @@ const CATEGORY_KEYWORDS: { house: number; words: string[] }[] = [
   {
     house: 6,
     words: [
+      'workplace dispute',
+      'कार्यस्थल के विवाद',
+      'paying down my debts',
+      'ऋण चुकाना',
       'legal battle',
       'rid of my debt',
       'rid of debts',
@@ -280,6 +299,8 @@ const CATEGORY_KEYWORDS: { house: number; words: string[] }[] = [
   {
     house: 7,
     words: [
+      'business partnership',
+      'व्यावसायिक साझेदारी',
       'shaadi', 'shadi', 'vivah', 'byah', 'sagai', 'life partner',
       'married life',
       'get married',
@@ -301,6 +322,10 @@ const CATEGORY_KEYWORDS: { house: number; words: string[] }[] = [
   {
     house: 8,
     words: [
+      'inheritance settlement',
+      'विरासत का निपटारा',
+      'shared liabilities',
+      'साझा देनदारियाँ',
       'inherit property',
       'grandparent',
       'grandparents',
@@ -323,6 +348,10 @@ const CATEGORY_KEYWORDS: { house: number; words: string[] }[] = [
   {
     house: 9,
     words: [
+      'long pilgrimage',
+      'लंबी तीर्थयात्रा',
+      'higher education',
+      'उच्च शिक्षा',
       "father's health",
       "father's",
       'go abroad this year',
@@ -344,6 +373,10 @@ const CATEGORY_KEYWORDS: { house: number; words: string[] }[] = [
   {
     house: 10,
     words: [
+      'professional direction',
+      'पेशे की दिशा',
+      'greater responsibility',
+      'अधिक जिम्मेदारी',
       'naukri', 'nokri', 'padonnati', 'tarakki', 'interview',
       'promotion at work',
       'switch job',
@@ -366,6 +399,10 @@ const CATEGORY_KEYWORDS: { house: number; words: string[] }[] = [
   {
     house: 11,
     words: [
+      'professional network',
+      'पेशेवर संपर्क',
+      'realizing gains',
+      'लाभ प्राप्त',
       'wishes be fulfilled',
       'unexpected gains',
       'friendships evolve',
@@ -388,6 +425,18 @@ const CATEGORY_KEYWORDS: { house: number; words: string[] }[] = [
   {
     house: 12,
     words: [
+      'permanent settlement abroad',
+      'विदेश में स्थायी बसावट',
+      'travel abroad',
+      'foreign travel',
+      'visa application',
+      'settling abroad',
+      'विदेश यात्रा',
+      'वीज़ा आवेदन',
+      'वीजा आवेदन',
+      'विदेश में बसने',
+      'videsh yatra',
+      'videsh mein basne',
       'settle abroad permanently',
       'settle abroad',
       'spiritual growth',
@@ -416,6 +465,8 @@ const CATEGORY_KEYWORDS: { house: number; words: string[] }[] = [
  * and delegates the scoring here — no behaviour change for existing callers.
  */
 export function classifyQuestionDetailed(question: string): { house: number; score: number } {
+  const promptHouse = houseForQuestionPrompt(question);
+  if (promptHouse !== undefined) return { house: promptHouse, score: question.trim().length * 4 };
   const q = normalizeQuestion(question).toLowerCase();
   let best = { house: 1, score: 0 };
   for (const entry of CATEGORY_KEYWORDS) {

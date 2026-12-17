@@ -17,10 +17,20 @@ import { classifyDepth, sectionBudget, type Depth } from './depth';
 import { deriveSequencing } from './sequencing';
 import { buildRemedy } from './remedyPlan';
 import { buildImageAxis, isImageAxisEnabled, validateImageProvenance } from './arudhaImage';
+import { buildArudhaFacts } from './arudhaFacts';
 import type { Bi } from './bilingual';
 import type { ChartData } from '@/hooks/useChartCalculation';
 import type { DashaForecastResult } from '@/services/dashaForecastService';
 import { buildDeepReading } from './deepReading';
+import type { JaiminiAnalysis } from '@/services/jaiminiService';
+
+/**
+ * Gate for the arudha interpretation section in composed answers.
+ * Reads VITE_ARUDHA_IMAGE_AXIS — stays false until Wave 7 (task 6.2) flips it.
+ * Formal flag registration in src/features/flags/config.ts is Wave 5 task 5.6.
+ */
+export const isArudhaImageAxisEnabled = (): boolean =>
+  (import.meta.env?.VITE_ARUDHA_IMAGE_AXIS as string | undefined) === 'true';
 
 export interface ComposedSection {
   id: string;
@@ -151,9 +161,16 @@ export interface ComposeInput {
    */
   chart?: ChartData;
   forecast?: DashaForecastResult;
+  /**
+   * Pre-computed Jaimini analysis. When provided and `ARUDHA_IMAGE_AXIS` is
+   * enabled, the arudha interpretation section is appended to `sections`.
+   * ArudhaFacts is a sibling frame to `facts` — never merged into it.
+   * See: docs/adr/ADR-015, Req 4.3.
+   */
+  jaiminiAnalysis?: JaiminiAnalysis;
 }
 
-export function composeAnswer({ facts, verdicts, asked, language, chart, forecast }: ComposeInput): ComposedAnswer {
+export function composeAnswer({ facts, verdicts, asked, language, chart, forecast, jaiminiAnalysis }: ComposeInput): ComposedAnswer {
   void language; // links/citations are bilingual already; reserved for future locale shaping
   const depth = classifyDepth(asked);
   const budget = sectionBudget(depth);
@@ -205,6 +222,28 @@ export function composeAnswer({ facts, verdicts, asked, language, chart, forecas
       body: validImage.line,
       citations: validImage.citations,
     });
+  }
+
+  // Arudha interpretation section — gated behind ARUDHA_IMAGE_AXIS (Wave 5
+  // task 5.6 formally registers the flag; Wave 7 task 6.2 flips it on).
+  // ArudhaFacts is a sibling of chartFacts — it is never merged into `facts`.
+  // All fired rules carry `verified: false` until pandit sign-off (ADR-015).
+  if (jaiminiAnalysis && isArudhaImageAxisEnabled() && budget >= 4) {
+    const arudhaFacts = buildArudhaFacts(jaiminiAnalysis);
+    if (arudhaFacts.alSign !== null && arudhaFacts.firedRules.length > 0) {
+      sections.push({
+        id: 'arudha',
+        title: { en: 'Arudha Lagna — public image', hi: 'आरूढ लग्न — सार्वजनिक छवि' },
+        body: {
+          en: `AL in sign ${arudhaFacts.alSign + 1} (${arudhaFacts.planetsInAl} planet${arudhaFacts.planetsInAl !== 1 ? 's' : ''} in AL, retention score ${arudhaFacts.retentionScore.toFixed(2)}). All rules unverified — pending pandit sign-off.`,
+          hi: `आरूढ लग्न राशि ${arudhaFacts.alSign + 1} में (${arudhaFacts.planetsInAl} ग्रह, धारण स्कोर ${arudhaFacts.retentionScore.toFixed(2)})। सभी नियम असत्यापित — पंडित अनुमोदन लंबित।`,
+        },
+        citations: arudhaFacts.firedRules.slice(0, budget >= 6 ? 5 : 3).map((rule) => ({
+          en: `[unverified] ${rule.text.en} (${rule.citation})`,
+          hi: `[असत्यापित] ${rule.text.hi} (${rule.citation})`,
+        })),
+      });
+    }
   }
 
   const sequence = deriveSequencing(verdicts, validImage?.gap);

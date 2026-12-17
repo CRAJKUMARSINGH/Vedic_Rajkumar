@@ -623,6 +623,27 @@ export const LandingPageV3 = () => {
             ))}
           </motion.div>
 
+          <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-950/50 p-5">
+            <h3 className={`text-lg font-semibold text-slate-100 ${devClass}`}>
+              {t({ en: 'Sketch a plan for Vastu', hi: 'वास्तु के लिए भवन का नक्शा बनाएँ' }, lang)}
+            </h3>
+            <p className={`mt-2 text-sm text-slate-300 ${devClass}`}>
+              {t({
+                en: 'Draw the floor plan, mark north, and label the entrance and rooms in Excalidraw. Then enter each room and its direction in the Vastu assessment.',
+                hi: 'Excalidraw में भवन का नक्शा बनाएँ, उत्तर दिशा चिह्नित करें और प्रवेश द्वार व कमरों के नाम लिखें। फिर वास्तु आकलन में हर कमरे और उसकी दिशा को दर्ज करें।',
+              }, lang)}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+              <a href="https://excalidraw.com/" target="_blank" rel="noopener noreferrer"
+                className="text-sm font-semibold text-amber-400 underline underline-offset-4">
+                {t({ en: 'Open Excalidraw (new tab)', hi: 'Excalidraw खोलें (नया टैब)' }, lang)}
+              </a>
+              <Link to="/vaastu" className="text-sm font-semibold text-amber-400 underline underline-offset-4">
+                {t({ en: 'Open Vastu assessment', hi: 'वास्तु आकलन खोलें' }, lang)}
+              </Link>
+            </div>
+          </div>
+
           <div className="mt-8 text-center">
             <p className={`text-slate-500 text-sm ${devClass}`}>
               {t(

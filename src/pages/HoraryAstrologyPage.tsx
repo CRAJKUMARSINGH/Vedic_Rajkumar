@@ -8,6 +8,7 @@ import {
   getHoraryCategories,
   type HoraryAnswer,
 } from '@/services/horaryAstrologyService';
+import { calculateKPChart, type KPChart } from '@/services/kpSystemService';
 import { SEO } from '@/components/SEO';
 import UniversalPrasnaResearch from '@/components/UniversalPrasnaResearch';
 
@@ -18,6 +19,26 @@ const HoraryAstrologyPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const isHi = lang === 'hi';
   const categories = getHoraryCategories();
+
+  // --- KP System (birth-time) secondary verdict ---------------------------
+  const [kpDate, setKpDate] = useState('');
+  const [kpTime, setKpTime] = useState('');
+  const [kpLat, setKpLat] = useState('');
+  const [kpLon, setKpLon] = useState('');
+  const [kpChart, setKpChart] = useState<KPChart | null>(null);
+  const [kpChecked, setKpChecked] = useState(false);
+
+  const handleComputeKP = () => {
+    try {
+      const [y, mo, d] = kpDate.split('-').map(Number);
+      const [h, mi] = kpTime.split(':').map(Number);
+      const birthDate = new Date(y, mo - 1, d, h, mi, 0, 0);
+      setKpChart(calculateKPChart(birthDate, Number(kpLat), Number(kpLon)));
+    } catch {
+      setKpChart(null);
+    }
+    setKpChecked(true);
+  };
 
   const handleAsk = () => {
     if (!question.trim()) return;
@@ -212,6 +233,101 @@ const HoraryAstrologyPage = () => {
               </button>
             </div>
           )}
+
+          {/* KP System — second verdict column (requires precise birth time) */}
+          <div className="bg-card border rounded-xl p-5 space-y-3" data-testid="kp-section">
+            <div className="flex items-center gap-3">
+              <span className="text-3xl">🔭</span>
+              <div>
+                <h2 className="font-semibold">
+                  {isHi ? 'केपी पद्धति' : 'KP System (Krishnamurti Paddhati)'}
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  {isHi
+                    ? 'दूसरा निर्णय — सटीक जन्म समय आवश्यक'
+                    : 'Second verdict — requires a precise birth time'}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              <input
+                aria-label="KP birth date"
+                type="date"
+                value={kpDate}
+                onChange={e => setKpDate(e.target.value)}
+                className="border rounded-lg px-3 py-2 text-sm bg-background"
+              />
+              <input
+                aria-label="KP birth time"
+                type="time"
+                value={kpTime}
+                onChange={e => setKpTime(e.target.value)}
+                className="border rounded-lg px-3 py-2 text-sm bg-background"
+              />
+              <input
+                aria-label="KP latitude"
+                type="number"
+                placeholder={isHi ? 'अक्षांश' : 'Lat'}
+                value={kpLat}
+                onChange={e => setKpLat(e.target.value)}
+                className="border rounded-lg px-3 py-2 text-sm bg-background"
+              />
+              <input
+                aria-label="KP longitude"
+                type="number"
+                placeholder={isHi ? 'देशांतर' : 'Lon'}
+                value={kpLon}
+                onChange={e => setKpLon(e.target.value)}
+                className="border rounded-lg px-3 py-2 text-sm bg-background"
+              />
+            </div>
+
+            <button
+              onClick={handleComputeKP}
+              disabled={!kpDate || !kpTime}
+              className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
+            >
+              {isHi ? 'केपी निर्णय देखें' : 'Compute KP verdict'}
+            </button>
+
+            {kpChecked &&
+              (kpChart ? (
+                <div
+                  data-testid="kp-column"
+                  className="border rounded-lg p-3 space-y-2"
+                >
+                  <div className="text-xs font-medium text-muted-foreground">
+                    {isHi ? 'केपी निर्णय' : 'KP Verdict'}
+                  </div>
+                  <p className="text-sm">
+                    {isHi ? 'लग्न उप-स्वामी' : 'Lagna sub-lord'}:{' '}
+                    <strong>{kpChart.cusps[0]?.subLord ?? '—'}</strong>
+                  </p>
+                  {kpChart.predictions.map(pred => (
+                    <div key={pred.category} className="text-sm">
+                      <span className="font-medium">
+                        {isHi ? pred.categoryHi : pred.category}
+                      </span>{' '}
+                      — {pred.probability}%
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div
+                  data-testid="kp-requires-birth-time"
+                  className="border border-amber-300 bg-amber-50 text-amber-800 rounded-lg p-3 text-sm"
+                >
+                  {isHi ? 'सटीक जन्म समय आवश्यक है।' : 'Requires precise birth time.'}{' '}
+                  <Link
+                    to="/birth-time-rectification"
+                    className="text-primary underline underline-offset-2"
+                  >
+                    {isHi ? 'जन्म समय सुधारें' : 'Rectify birth time'}
+                  </Link>
+                </div>
+              ))}
+          </div>
         </main>
       </div>
     </>

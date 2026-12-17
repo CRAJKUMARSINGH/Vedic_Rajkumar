@@ -29,7 +29,7 @@ describe('AnswerCard provenance — dasha system', () => {
       { timeout: 60000 },
       () => {
         const card = buildAnswerCard(
-          resolveJatak('Premlata Jain')!,
+          resolveJatak('Surabhi Sharma')!,
           DEFAULT_ASK,
           [...ALL_TOPICS],
           lang,

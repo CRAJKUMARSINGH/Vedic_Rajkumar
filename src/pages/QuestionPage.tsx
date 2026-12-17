@@ -1,3 +1,4 @@
+import { HOUSE_QUESTIONS } from '@/lib/intake/houseQuestions';
 /**
  * QuestionPage — unified Prashna interface
  *
@@ -221,6 +222,8 @@ const QuestionPage = () => {
 
   // Question fields
   const [question, setQuestion] = useState('');
+  const [questionHouse, setQuestionHouse] = useState(12);
+  const selectedQuestionHouse = HOUSE_QUESTIONS[questionHouse - 1];
 
   // Typing Roman Hindi flips the answer language automatically, until the user
   // picks a language by hand (langLocked).
@@ -910,6 +913,42 @@ const QuestionPage = () => {
                 </p>
               )}
             </div>
+
+            <section aria-labelledby="house-question-heading" className="space-y-2">
+              <h3 id="house-question-heading" className="text-sm font-medium">
+                {L('Questions for all twelve houses', 'बारह भावों के प्रश्न')}
+              </h3>
+              <label htmlFor="question-house" className="text-sm">
+                {L('Choose a house', 'भाव चुनें')}
+              </label>
+              <select id="question-house" value={questionHouse}
+                onChange={event => setQuestionHouse(Number(event.target.value))}
+                className="block w-full rounded-md border bg-background p-2 text-sm">
+                {HOUSE_QUESTIONS.map(house => (
+                  <option value={house.house} key={house.house}>
+                    {house.house} · {L(house.title.en, house.title.hi)}
+                  </option>
+                ))}
+              </select>
+              <p className="text-sm text-muted-foreground">
+                {L(selectedQuestionHouse.distinction.en, selectedQuestionHouse.distinction.hi)}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {selectedQuestionHouse.prompts.map(prompt => {
+                  const text = L(prompt.en, prompt.hi);
+                  return (
+                    <Button key={prompt.en} type="button" variant="outline" size="sm"
+                      className="h-auto whitespace-normal py-1.5 text-left"
+                      onClick={() => {
+                        setQuestion(text);
+                        questionTextareaRef.current?.focus();
+                      }}>
+                      {text}
+                    </Button>
+                  );
+                })}
+              </div>
+            </section>
 
             {/* Date + Time + Direction */}
             <div className="grid sm:grid-cols-3 gap-4">
@@ -1771,6 +1810,12 @@ const QuestionPage = () => {
               </CardContent>
             </Card>
 
+            {HOUSE_QUESTIONS.filter(house => house.house === result.category.house).map(house => (
+              <div key={house.house} className="rounded-md border p-3 text-sm">
+                <h3 className="font-medium">{L('How to read this topic', 'इस विषय के फलादेश को कैसे पढ़ें')}</h3>
+                <p className="mt-1 text-muted-foreground">{L(house.distinction.en, house.distinction.hi)}</p>
+              </div>
+            ))}
             {/* 🔮 SECTION 3d: Deep Subjective Analysis (13-Layer Convergence) 🔮 */}
             {classicalAnswer && <EnhancedAnalysisPanel answer={classicalAnswer} isHi={isHi} />}
 

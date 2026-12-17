@@ -61,7 +61,7 @@ console.log('\n🔭 Swiss Ephemeris Accuracy Validation\n');
 console.log('Julian Day (Meeus algorithm):');
 test('J2000.0 = JD 2451545.0', () => assertClose(julianDay(2000,1,1,12,0), 2451545.0, 0.01, 'J2000'));
 test('Rajkumar 1963-09-15 00:30 UTC', () => assertClose(julianDay(1963,9,15,0,30), 2438287.52, 0.5, 'Rajkumar JD'));
-test('Priyanka 1984-10-23 00:20 UTC', () => { const jd = julianDay(1984,10,23,0,20); assert(jd > 2445000 && jd < 2447000, `JD ${jd}`); });
+test('Reference 1984-10-23 00:20 UTC', () => { const jd = julianDay(1984,10,23,0,20); assert(jd > 2445000 && jd < 2447000, `JD ${jd}`); });
 
 console.log('\nAyanamsa (Lahiri):');
 test('Year 2000 ≈ 23.85°', () => assertClose(ayanamsa(2000), 23.85, 0.1, 'Ayanamsa 2000'));
