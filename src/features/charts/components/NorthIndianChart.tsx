@@ -74,6 +74,12 @@ export interface NorthIndianChartProps {
    * must not contain interactive content — axe `nested-interactive`).
    */
   interactive?: boolean;
+  /**
+   * Zero-based sign index (0–11) for the Arudha Lagna sign. When set, an amber
+   * ring is rendered on top of the polygon whose sign matches `alSignIndex + 1`.
+   * Does not affect interaction or focus behaviour.
+   */
+  alSignIndex?: number;
   className?: string;
 }
 
@@ -85,6 +91,7 @@ export function NorthIndianChart({
   compact = true,
   showDetails = true,
   interactive = true,
+  alSignIndex,
   className,
 }: NorthIndianChartProps) {
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -166,6 +173,17 @@ export function NorthIndianChart({
                   strokeWidth={0.6}
                   vectorEffect="non-scaling-stroke"
                 />
+                {alSignIndex !== undefined && alSignIndex + 1 === house.house && (
+                  <polygon
+                    points={HOUSE_POLYGONS[idx]}
+                    fill="none"
+                    stroke="#d97706"
+                    strokeWidth={3}
+                    className="pointer-events-none"
+                    data-testid="al-marker"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                )}
                 {signNumber !== null && (
                   <text
                     data-testid={`house-sign-${house.house}`}

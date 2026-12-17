@@ -44,6 +44,7 @@ export const UNVERIFIED_AREAS: UnverifiedArea[] = [
   { area: 'Ashtakavarga', why: 'same as shadbala.' },
   { area: 'Divisional charts (D9 and up)', why: 'inherit a verified ascendant and Moon, but their own transform is unverified.' },
   { area: 'Interpretation prose', why: 'authored text; no accuracy claim applies.' },
+  { area: 'Lal Kitab remedies', why: 'house-keyed rows transcribed from one 1952 printing plus practitioner tradition; rin is a defined rule set, not a transcription.' },
 ];
 
 export const DELTA_T_NOTE =

@@ -48,6 +48,7 @@ const DashaPage                  = lazy(() => import('@/pages/DashaPage'));
 const DashaTimelinePage          = lazy(() => import('@/pages/DashaTimelinePage'));
 const DashaTransitTimelinePage   = lazy(() => import('@/pages/DashaTransitTimelinePage'));
 const MahadashaChildrenPage      = lazy(() => import('@/pages/MahadashaChildrenPage'));
+const BirthTimeRectificationPage = lazy(() => import('@/pages/BirthTimeRectificationPage'));
 
 // ─── Week 5-6: Chart systems, life domains, remedies, transits ───────────────
 const VarshaphalPage         = lazy(() => import('@/pages/VarshaphalPage'));
@@ -205,6 +206,7 @@ export const routes: RouteConfig[] = [
   { path: '/dasha-timeline',           element: <DashaTimelinePage /> },
   { path: '/dasha-transit-timeline',   element: <DashaTransitTimelinePage /> },
   { path: '/mahadasha-children',       element: <MahadashaChildrenPage /> },
+  { path: '/birth-time-rectification', element: <BirthTimeRectificationPage /> },
   // Legacy redirect
   { path: '/vimshottari-dasha',        element: <Navigate to="/dasha" replace /> },
 

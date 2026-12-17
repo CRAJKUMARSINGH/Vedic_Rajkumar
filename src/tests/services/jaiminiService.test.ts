@@ -95,14 +95,14 @@ describe('calculateRashiAspects', () => {
 
 describe('calculatePadaLagna', () => {
   it('returns a PadaLagna object for valid input', () => {
-    const result = calculatePadaLagna(0, 5, SAMPLE_PLANETS);
+    const result = calculatePadaLagna(0, SAMPLE_PLANETS);
     expect(result).not.toBeNull();
     expect(result!.rashiIndex).toBeGreaterThanOrEqual(0);
     expect(result!.rashiIndex).toBeLessThan(12);
   });
 
   it('pada lagna has a meaning in both languages', () => {
-    const result = calculatePadaLagna(0, 5, SAMPLE_PLANETS);
+    const result = calculatePadaLagna(0, SAMPLE_PLANETS);
     expect(result!.meaning.en).toBeTruthy();
     expect(result!.meaning.hi).toBeTruthy();
   });
@@ -110,7 +110,7 @@ describe('calculatePadaLagna', () => {
   it('returns null if lagna lord not in planet list', () => {
     // Aries lagna lord is Mars — remove Mars
     const planetsNoMars = SAMPLE_PLANETS.filter(p => p.name !== 'Mars');
-    const result = calculatePadaLagna(0, 5, planetsNoMars);
+    const result = calculatePadaLagna(0, planetsNoMars);
     expect(result).toBeNull();
   });
 });
@@ -172,7 +172,7 @@ describe('calculateCharaDasha', () => {
 
 describe('analyzeJaimini', () => {
   it('returns complete analysis object', () => {
-    const result = analyzeJaimini(SAMPLE_PLANETS, 0, 5, 1990);
+    const result = analyzeJaimini(SAMPLE_PLANETS, 0, 1990);
     expect(result.karakas).toHaveLength(7);
     expect(result.atmakaraka).not.toBeNull();
     expect(result.rashiAspects.length).toBeGreaterThan(0);
@@ -183,13 +183,13 @@ describe('analyzeJaimini', () => {
   });
 
   it('atmakaraka matches first karaka', () => {
-    const result = analyzeJaimini(SAMPLE_PLANETS, 0, 5, 1990);
+    const result = analyzeJaimini(SAMPLE_PLANETS, 0, 1990);
     expect(result.atmakaraka?.karaka).toBe('Atmakaraka');
     expect(result.atmakaraka?.planet).toBe(result.karakas[0].planet);
   });
 
   it('summary mentions atmakaraka planet', () => {
-    const result = analyzeJaimini(SAMPLE_PLANETS, 0, 5, 1990);
+    const result = analyzeJaimini(SAMPLE_PLANETS, 0, 1990);
     expect(result.summary.en).toContain(result.atmakaraka!.planet);
   });
 });

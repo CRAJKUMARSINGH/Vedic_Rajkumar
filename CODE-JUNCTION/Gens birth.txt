@@ -1,0 +1,33 @@
+I cloned and inspected the repo (README, package.json, src/services/*, src/astrology/*, src/routes/featureRegistry.ts, to-do-list.md) before proposing anything. Your codebase is already very deep — so I’m only listing gaps that are actually absent (verified against the code, not assumed), each with a concrete build path in this codebase.
+Verified state of the app (so we don’t re-suggest what exists)
+Already present and not candidates: all 16 divisional charts D1–D60 with purposes (src/services/divisionalChartsService.ts:63-78), Vimshottari dasha + forecast (dashaService.ts, dashaForecastService.ts), Chara dasha via Jaimini, Mudda dasha via Varshaphal, Sade Sati/Vedha/Ashtakavarga transits (src/astrology/transits/), KP scaffolding, Lal Kitab, Tajik, Western/Chinese/Numerology, remedies (gemstone/mantra/yantra/rudraksha/charity), PDF export, bilingual EN/HI, PWA offline, Supabase tiers + weekly drive, 2,203-test accuracy corpus.
+Must-Add Features (prioritized)
+1. Birth-Time Rectification ⭐ highest value
+Why: Your own code says KP is blocked on it. src/services/kpSystemService.ts header: “KP requires ±1-minute birth-time precision… DEFER until a birth-time rectification tool is implemented.” Rectification also upgrades every other reading and is a flagship differentiator (KarmaWheel advertises exactly this via life events). How:
+	•	New src/services/birthTimeRectificationService.ts: input 3–5 known life events (marriage, first job, parent’s death) with dates; scan birth time ±4 hours in ±1-min steps; score each candidate by whether Vimshottari dasha-antardasha lord of each event date matches the classical significator of that event (reuse dashaService.ts + careerAstrologyService/marriageProspect* significator tables).
+	•	New page src/pages/BirthTimeRectificationPage.tsx, register in src/routes/featureRegistry.ts under the existing timing group; add golden tests in src/tests/accuracy/ following your tools/accuracy/gen-varga-golden.mjs pattern.
+	•	Unblocks feature #3 below. Effort: 3–4 days engine + 1–2 days UI.
+2. Missing classical dasha systems: Ashtottari, Yogini, Kalachakra
+Why: Your own SCOPE comment in src/services/dashaService.ts:7-9 states these are “not implemented anywhere in the app”. Competitors (Jagannatha Hora, AstroSage) ship multiple dashas; Yogini is especially popular for Prashna — and Prashna is one of your 4 core features. How:
+	•	src/services/yoginiDashaService.ts — 36-year cycle of 8 yoginis from Moon nakshatra (reuse calculateNakshatra import pattern from dashaService.ts).
+	•	src/services/ashtottariDashaService.ts — conditional applicability (birth in Krishna Paksha daytime / Shukla nighttime, lagna-based), cycle via planet $\lambda \times 4$ degrees rule.
+	•	src/services/kalachakraDashaService.ts — most complex; paramayus from nakshatra, Savya/Apasavya loop.
+	•	Tab them into DashaPage.tsx and gate surfaces through the existing DASHA_SYSTEM constant pattern so labels can’t drift. Effort: ~1 day each for Yogini/Ashtottari, 2–3 days for Kalachakra + golden fixtures.
+3. Promote the KP System (Prashna Sub-Lord engine)
+Why: kpSystemService.ts is written but @ts-nocheck + “DEFERRED — do not promote”. Once #1 exists, it’s dormant code turned into a feature. How: Remove the defer notice; implement Cuspal Sub-Lords using the Placidus house formula against your sidereal cusps; wire into HoraryAstrologyPage.tsx as a second verdict column beside the Prashna Marga verdict; require a rectification-confidence badge (from #1) before rendering results. Effort: 3–4 days (after #1).
+4. Multi-dasha / transit “event engine” output
+Why: You have dashaGocharaCorrelationService.ts, dashaTransitCorrelationService.ts, doubleTransit, fourPlusTransit — but each is siloed. A single timeline that fuses Vimshottari + Yogini (#2) + Sade Sati + Ashtakavarga transit scores into one verdict (“favorable window: Mar–Jun 2027”) is what paid users actually buy (AstroSage’s dasha calculator is one of its top traffic pages). How: New src/services/unifiedEventEngine.ts that aggregates existing service outputs (no new math — just weighted combination + UI), plus a year-planner strip in DashaTimelinePage.tsx reusing TransitTimeline.tsx. Effort: 2 days — highest ROI-per-day of the list.
+5. Daily personalized push/notification (Panchang + dasha nudge)
+Why: You already have Workbox PWA (workbox-* deps, src/pwa/), the festival DB, and personalizedCalendarService — but no re-engagement loop. Daily “today’s panchang + your current dasha” notifications are the #1 retention mechanic in astrology apps. How: Add a src/pwa/push.ts module (Web Push + VAPID via a small Supabase Edge function in supabase/functions/, following your existing _shared/ auth/rateLimit pattern), schedule next-day panchang summary using festivalDatabase + current Vimshottari antardasha from dashaService.ts. Effort: 2–3 days.
+6. Chart-sharing social cards (image export)
+Why: PDF export exists, but users share on WhatsApp/Instagram via images, not A4 PDFs. Cheap viral growth. How: Render the North/Central chart from src/components/charts/ into an offscreen <canvas>/SVG → PNG (html-to-image or native), overlay name + Nakshatra watermark. No new astrology logic. Effort: 1 day.
+Suggested order
+#	Feature	Effort	Strategic role
+1	Birth-time rectification	4–6 d	Unblocks KP; premium differentiator
+2	Yogini/Ashtottari/Kalachakra dashas	4–5 d	Closes stated engine gap
+3	KP Sub-Lord promotion	3–4 d	Activates dormant code
+4	Unified event engine	2 d	Monetizable timing reports
+5	Daily push	2–3 d	Retention loop
+6	Share cards	1 d	Viral acquisition
+Start with #1 — it’s the dependency your own kpSystemService.ts names, and it raises the trust of every other output. Want me to scaffold the birthTimeRectificationService.ts engine + tests as the first concrete patch?
+

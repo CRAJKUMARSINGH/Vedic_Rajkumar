@@ -29,7 +29,7 @@ import jataksDB from "../data/jataks/JATAKS_DATABASE.json";
 
 interface EnhancedBirthInputFormProps {
   lang: "en" | "hi";
-  onSubmit: (data: { date: string; time: string; location: string }) => void;
+  onSubmit: (data: { date: string; time: string; location: string; coordinates?: { lat: number; lon: number } }) => void;
   className?: string;
   showAutoSave?: boolean;
   showProgress?: boolean;
@@ -356,7 +356,7 @@ export default function EnhancedBirthInputForm({
       // Publish the resolved historical birth UTC offset so the calculation
       // engine uses the correct timezone (e.g. India +6:30 in 1942–45).
       setBirthTimezone(resolveBirthTimezone({ date, location }));
-      onSubmit({ date, time, location });
+      onSubmit({ date, time, location, coordinates: selectedCoords ?? undefined });
       addBirthDetails({ date, time, location });
     }
   };

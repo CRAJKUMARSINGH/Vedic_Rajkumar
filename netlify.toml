@@ -15,6 +15,9 @@
   # Permanent removal: app.netlify.com → team settings → Extensions → Neon → Remove
   NETLIFY_SKIP_EXTENSIONS = "true"
   NODE_VERSION = "22.22.1"
+  # vite build dies at the V8 heap limit on small containers (4,342 modules +
+  # swisseph-wasm). 4096 MB is safe on Netlify's 8 GB build containers.
+  NODE_OPTIONS = "--max-old-space-size=4096"
 
 # NOTE: /answers/** is served as static files (no redirect needed).
 # Always link answer cards WITH a file extension — the /* SPA rewrite

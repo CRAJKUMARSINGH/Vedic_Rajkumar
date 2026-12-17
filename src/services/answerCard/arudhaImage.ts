@@ -142,9 +142,11 @@ export function buildImageAxis(input: BuildImageInput): ImageAxis | null {
     house: p.house,
   }));
 
-  const al = calculateArudhaPada(1, facts.ascSign, planets);
-  const target = calculateArudhaPada(arudhaHouse, facts.ascSign, planets);
-  if (!al || !target) return null;
+  const lagnaPada = calculateArudhaPada(1, facts.ascSign, planets);
+  const topicPada = calculateArudhaPada(arudhaHouse, facts.ascSign, planets);
+  if (!lagnaPada.ok || !topicPada.ok) return null;
+  const al = lagnaPada.value;
+  const target = topicPada.value;
 
   const arudhaFromAl = ((target.rashiIndex - al.rashiIndex + 12) % 12) + 1;
   const base = IMAGE_BASE_BY_HOUSE[arudhaFromAl];

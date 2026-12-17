@@ -2,14 +2,14 @@
  * JaiminiCard — displays Jaimini system analysis inline on the main page
  */
 import { useMemo } from 'react';
-import { analyzeJaimini, type JaiminiPlanet } from '@/services/jaiminiService';
+import { analyzeJaimini, describeArudhaForecast, type JaiminiPlanet } from '@/services/jaiminiService';
 
 interface Props {
   planets: JaiminiPlanet[];
   ascendantRashi: number;
-  ascendantDegrees: number;
   birthYear: number;
   lang: 'en' | 'hi';
+  forecastTimeZoneResolved?: boolean;
 }
 
 const KARAKA_COLORS: Record<string, string> = {
@@ -27,14 +27,22 @@ const PLANET_SYMBOLS: Record<string, string> = {
   Jupiter: '♃', Venus: '♀', Saturn: '♄', Rahu: '☊', Ketu: '☋',
 };
 
-export default function JaiminiCard({ planets, ascendantRashi, ascendantDegrees, birthYear, lang }: Props) {
+export default function JaiminiCard({ planets, ascendantRashi, birthYear, lang, forecastTimeZoneResolved = false }: Props) {
   const isHi = lang === 'hi';
 
   const analysis = useMemo(
-    () => analyzeJaimini(planets, ascendantRashi, ascendantDegrees, birthYear),
-    [planets, ascendantRashi, ascendantDegrees, birthYear],
+    () => analyzeJaimini(planets, ascendantRashi, birthYear),
+    [planets, ascendantRashi, birthYear],
   );
 
+  const forecast = forecastTimeZoneResolved && analysis.padaLagna
+    ? describeArudhaForecast(analysis.padaLagna, planets, analysis.rashiAspects)
+    : null;
+  const themes = {
+    1: { en: 'Public presentation and visibility', hi: 'सार्वजनिक छवि और दृश्यता' },
+    11: { en: 'Channels for gains and recognition', hi: 'लाभ और मान्यता के माध्यम' },
+    12: { en: 'Expenditure and outflows', hi: 'व्यय और संसाधनों का बहिर्गमन' },
+  };
   const presentYogas = analysis.yogas.filter(y => y.isPresent);
 
   return (
@@ -98,6 +106,46 @@ export default function JaiminiCard({ planets, ascendantRashi, ascendantDegrees,
           </p>
         </div>
       )}
+
+      <section aria-labelledby="arudha-forecast-title" className="space-y-3 rounded-lg border p-4">
+        <h3 id="arudha-forecast-title" className="text-sm font-semibold">
+          {isHi ? 'आरूढ लग्न से सामान्य फल संकेत' : 'General forecast from Arudha Lagna'}
+        </h3>
+        {forecast ? (
+          <>
+            <p className="text-sm text-muted-foreground">
+              {isHi
+                ? 'ग्यारहवें भाव के लाभ और बारहवें भाव के व्यय को साथ पढ़ें। ग्रहस्थिति और राशि दृष्टि नीचे दी गई हैं। इनके आधार पर घटना की तारीख तय नहीं की गई है।'
+                : 'Read gains from the eleventh alongside outflows from the twelfth. The placements and sign aspects below show the natal basis. Event dates require separate timing analysis.'}
+            </p>
+            {forecast.slice(1).every(row => row.occupants.length + row.aspectingPlanets.length > 0) && (
+              <p className="text-sm">
+                {isHi
+                  ? 'लाभ और व्यय दोनों भावों में ग्रह-संबंध हैं। केवल लाभ का संकेत देखकर शुद्ध बचत का निष्कर्ष न निकालें।'
+                  : 'Both the gains and expenditure houses have planetary contacts. Assess what may come in separately from what may be retained.'}
+              </p>
+            )}
+            <dl className="space-y-3 text-sm">
+              {forecast.map(row => (
+                <div key={row.house}>
+                  <dt className="font-medium">{row.house} · {themes[row.house][lang]} · {row.sign[lang]}</dt>
+                  <dd>{isHi ? 'स्थित ग्रह' : 'Occupants'} · {row.occupants.join(', ') || (isHi ? 'कोई नहीं' : 'None')}</dd>
+                  <dd>{isHi ? 'राशि दृष्टि देने वाले ग्रह' : 'Planets casting sign aspects'} · {row.aspectingPlanets.join(', ') || (isHi ? 'कोई नहीं' : 'None')}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {forecastTimeZoneResolved
+              ? (isHi ? 'फल संकेत के लिए लग्न स्वामी की ग्रहस्थिति आवश्यक है।' : 'The ascendant lord’s placement is needed to derive Arudha Lagna.')
+              : (isHi ? 'जन्म समयक्षेत्र की पुष्टि के बाद ही फल संकेत उपलब्ध होंगे।' : 'The forecast requires a resolved birth time zone.')}
+          </p>
+        )}
+        <a className="text-sm underline" href="https://enjoylearningsanskrit.com/scriptures/parashara/chapter-29/">
+          {isHi ? 'स्रोत · बृहत् पाराशर होरा शास्त्र, अध्याय २९' : 'Source · Brihat Parashara Hora Shastra, Chapter 29'}
+        </a>
+      </section>
 
       {/* Jaimini Yogas */}
       {presentYogas.length > 0 && (

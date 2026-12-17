@@ -150,7 +150,7 @@ describe('NakshatraService - Birth Star Calculations', () => {
         {
           date: '1982-07-18',
           time: '14:30',
-          description: 'Priyanka birth'
+          description: 'Sample birth'
         }
       ];
 

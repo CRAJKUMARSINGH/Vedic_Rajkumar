@@ -17,44 +17,44 @@
 /* ─── Base Layer: Design Tokens ────────────────────────────────────────────── */
 @layer base {
   :root {
-    /* Semantic colors — light mode */
-    --background: 35 30% 97%;
-    --foreground: 240 20% 15%;
-    --card: 35 25% 95%;
-    --card-foreground: 240 20% 15%;
-    --popover: 35 30% 97%;
-    --popover-foreground: 240 20% 15%;
-    --primary: 30 85% 52%;
+    /* Semantic colors — light mode (claude DESIGN.md tokens) */
+    --background: 48 33% 97%;
+    --foreground: 60 3% 8%;
+    --card: 39 35% 90%;
+    --card-foreground: 60 3% 8%;
+    --popover: 48 33% 97%;
+    --popover-foreground: 60 3% 8%;
+    --primary: 15 52% 58%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 40% 25%;
+    --secondary: 40 7% 9%;
     --secondary-foreground: 35 30% 95%;
-    --muted: 35 15% 90%;
-    --muted-foreground: 240 10% 45%;
-    --accent: 15 75% 55%;
+    --muted: 37 39% 94%;
+    --muted-foreground: 45 4% 41%;
+    --accent: 32 76% 63%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 35 20% 85%;
-    --input: 35 20% 88%;
-    --ring: 30 85% 52%;
-    --radius: 0.625rem;
+    --border: 30 22% 87%;
+    --input: 30 22% 87%;
+    --ring: 15 52% 58%;
+    --radius: 0.75rem;
 
     /* Sidebar */
-    --sidebar-background: 240 40% 20%;
+    --sidebar-background: 40 7% 9%;
     --sidebar-foreground: 35 30% 95%;
-    --sidebar-primary: 30 85% 52%;
+    --sidebar-primary: 15 52% 58%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 35% 30%;
+    --sidebar-accent: 40 7% 14%;
     --sidebar-accent-foreground: 35 30% 95%;
     --sidebar-border: 240 30% 30%;
-    --sidebar-ring: 30 85% 52%;
+    --sidebar-ring: 15 52% 58%;
 
     /* Vedic-specific tokens */
-    --gold: 42 90% 55%;
+    --gold: 32 76% 63%;
     --gold-foreground: 35 50% 15%;
-    --saffron: 25 90% 55%;
+    --saffron: 15 52% 58%;
     --saffron-foreground: 0 0% 100%;
-    --indigo-deep: 240 45% 20%;
+    --indigo-deep: 40 7% 9%;
     --indigo-deep-foreground: 35 30% 95%;
     --favorable: 145 60% 40%;
     --unfavorable: 0 65% 50%;
@@ -163,11 +163,11 @@
     --border: 240 20% 22%;
     --input: 240 20% 22%;
     --ring: 30 85% 52%;
-    --sidebar-background: 240 30% 8%;
+    --sidebar-background: 40 7% 9%;
     --sidebar-foreground: 35 25% 92%;
     --sidebar-primary: 30 85% 52%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 25% 15%;
+    --sidebar-accent: 40 7% 14%;
     --sidebar-accent-foreground: 35 25% 92%;
     --sidebar-border: 240 20% 18%;
     --sidebar-ring: 30 85% 52%;

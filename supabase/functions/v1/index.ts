@@ -10,6 +10,6 @@
 import '../_shared/viteEnvShim.ts';
 
 import { handle } from 'https://esm.sh/hono@4.13.13/deno';
-import { app } from '../../../src/api/v1/router.ts';
+import { api } from '../../../src/api/v1/router.ts';
 
-Deno.serve(handle(app));
+Deno.serve(handle(api));

@@ -3,6 +3,7 @@ import { authenticate, requireScope, type ApiContext } from './middleware/auth';
 import { consume, rateLimitHeaders, type BucketState } from '../rateLimit/bucket';
 import { checkIdempotency, storeIdempotency } from './middleware/idempotency';
 import { BirthInput } from './schemas/chart';
+import { computeChart } from './computeChart';
 import { AnswerQuery, parseTopics, ISO_DATE_RE } from './schemas/answer';
 import { transitService } from '@/services/transits/transitService';
 import { buildAnswerCard, buildAnswerCardByName, DEFAULT_ASK } from '@/services/answerCard/answerCardBuilder';
@@ -13,6 +14,8 @@ import { supabase } from '@/integrations/supabase/client';
 
 const buckets = new Map<string, BucketState>();
 export const api = new Hono<{ Variables: { ctx: ApiContext } }>();
+
+api.get('/health', (c) => c.json({ status: 'healthy' }));
 
 // ---- Auth + rate limit middleware ----
 api.use('*', async (c, next) => {
@@ -41,11 +44,12 @@ api.post('/v1/charts', async (c) => {
     if (cached) return c.json(cached.body as never, cached.status as never);
   }
 
-  const parsed = BirthInput.safeParse(await c.req.json());
+  const parsed = BirthInput.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) return c.json({ error: { code: 'invalid_input', message: parsed.error.message } }, 422);
 
   // delegate to compute service
-  const chart = await computeChart(parsed.data);
+  const chart = computeChart(parsed.data);
+  if (!chart) return c.json({ error: { code: "invalid_input", message: "Invalid or ambiguous birth date, time, or timezone" } }, 422);
   if (idem) await storeIdempotency(ctx.keyId, idem, 201, chart);
   return c.json(chart, 201);
 });
@@ -117,7 +121,6 @@ api.post('/v1/keys', async (c) => {
   return c.json({ prefix: key.prefix, plaintext: key.plaintext }, 201); // plaintext shown once
 });
 
-async function computeChart(input: unknown) { return { id: crypto.randomUUID(), ...(input as object) }; }
 async function getChart(id: string, userId: string) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data } = await (supabase as any).from('charts').select('*').eq('id', id).eq('user_id', userId).maybeSingle();

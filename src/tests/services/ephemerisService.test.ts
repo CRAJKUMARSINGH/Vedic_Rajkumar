@@ -264,7 +264,7 @@ describe('EphemerisService - Real Data Validation', () => {
   describe('Multiple Birth Chart Validation', () => {
     const testBirthCharts = [
       { name: 'Rajkumar', date: '1963-09-15', time: '06:00' },
-      { name: 'Priyanka', date: '1982-07-18', time: '14:30' },
+      { name: 'Sample', date: '1982-07-18', time: '14:30' },
       { name: 'Test1', date: '1990-01-01', time: '00:00' },
       { name: 'Test2', date: '2000-12-31', time: '23:59' }
     ];

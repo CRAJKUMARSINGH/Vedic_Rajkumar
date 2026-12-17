@@ -111,25 +111,6 @@
       "notes": ""
     },
     {
-      "id": "jatak_007",
-      "name": "Priyanka Jain",
-      "dateOfBirth": "1984-10-23",
-      "timeOfBirth": "05:50",
-      "placeOfBirth": "Ahmedabad",
-      "state": "Gujarat",
-      "country": "India",
-      "coordinates": {
-        "latitude": "23.03°N",
-        "longitude": "72.58°E"
-      },
-      "relationship": "Wife",
-      "moonRashi": "Virgo (कन्या)",
-      "moonRashiIndex": 5,
-      "inExcel": true,
-      "excelRow": 9,
-      "notes": "Excel serial 0.24305 = 05:50"
-    },
-    {
       "id": "jatak_008",
       "name": "Ajit Singh Chauhan",
       "dateOfBirth": "1975-09-07",

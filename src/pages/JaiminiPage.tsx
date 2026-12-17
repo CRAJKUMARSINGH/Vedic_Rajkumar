@@ -63,14 +63,13 @@ const JaiminiPage = () => {
 
   const planets = chart.planetaryPositions?.planets ?? null;
   const ascendantRashi = chart.ascendant?.ascendant.rashiIndex ?? 0;
-  const ascendantDegrees = chart.ascendant?.ascendant.degrees ?? 0;
   const birthTimeZone = rawBirth ? resolveBirthTimezone(rawBirth) : null;
   const birthYear = rawBirth ? new Date(rawBirth.date).getFullYear() : new Date().getFullYear();
 
   // Derive arudha analysis when flag is on and planets are available
   const arudhaAnalysis =
     isArudhaEnabled && planets && !isCalculating
-      ? analyzeJaimini(planets, ascendantRashi, ascendantDegrees, birthYear)
+      ? analyzeJaimini(planets, ascendantRashi, birthYear)
       : null;
   const arudhaFacts = arudhaAnalysis ? buildArudhaFacts(arudhaAnalysis) : null;
 
@@ -166,7 +165,6 @@ const JaiminiPage = () => {
                       house: p.house,
                     }))}
                     ascendantRashi={ascendantRashi}
-                    ascendantDegrees={ascendantDegrees}
                     birthYear={birthYear}
                     forecastTimeZoneResolved={!!birthTimeZone && !birthTimeZone.label.includes('approx')}
                     lang={hiLang}

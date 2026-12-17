@@ -153,29 +153,6 @@
       }
     },
     {
-      "name": "Priyanka Jain",
-      "aliases": [],
-      "slug": "priyanka-jain",
-      "topics": [
-        "health",
-        "house_construction",
-        "career",
-        "marriage",
-        "finance",
-        "business"
-      ],
-      "card": "priyanka-jain/_all.json",
-      "text": "priyanka-jain/_all.md",
-      "cards": {
-        "hi": "priyanka-jain/_all.hi.json",
-        "en": "priyanka-jain/_all.en.json"
-      },
-      "texts": {
-        "hi": "priyanka-jain/_all.hi.md",
-        "en": "priyanka-jain/_all.en.md"
-      }
-    },
-    {
       "name": "Ajit Singh Chauhan",
       "aliases": [],
       "slug": "ajit-singh-chauhan",

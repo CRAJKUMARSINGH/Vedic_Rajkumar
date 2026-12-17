@@ -155,20 +155,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://vedicrajkumar.com/a/naman-shah"/>
   </url>
   <url>
-    <loc>https://vedicrajkumar.com/a/pankaj-jain</loc>
-    <lastmod>2026-10-24</lastmod>
-    <xhtml:link rel="alternate" hreflang="hi" href="https://vedicrajkumar.com/a/pankaj-jain"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://vedicrajkumar.com/a/pankaj-jain.en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://vedicrajkumar.com/a/pankaj-jain"/>
-  </url>
-  <url>
-    <loc>https://vedicrajkumar.com/a/pankaj-jain.en</loc>
-    <lastmod>2026-10-24</lastmod>
-    <xhtml:link rel="alternate" hreflang="hi" href="https://vedicrajkumar.com/a/pankaj-jain"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://vedicrajkumar.com/a/pankaj-jain.en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://vedicrajkumar.com/a/pankaj-jain"/>
-  </url>
-  <url>
     <loc>https://vedicrajkumar.com/a/parshvi-sharma</loc>
     <lastmod>2026-10-24</lastmod>
     <xhtml:link rel="alternate" hreflang="hi" href="https://vedicrajkumar.com/a/parshvi-sharma"/>
@@ -181,34 +167,6 @@
     <xhtml:link rel="alternate" hreflang="hi" href="https://vedicrajkumar.com/a/parshvi-sharma"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://vedicrajkumar.com/a/parshvi-sharma.en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://vedicrajkumar.com/a/parshvi-sharma"/>
-  </url>
-  <url>
-    <loc>https://vedicrajkumar.com/a/premlata-jain</loc>
-    <lastmod>2026-10-24</lastmod>
-    <xhtml:link rel="alternate" hreflang="hi" href="https://vedicrajkumar.com/a/premlata-jain"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://vedicrajkumar.com/a/premlata-jain.en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://vedicrajkumar.com/a/premlata-jain"/>
-  </url>
-  <url>
-    <loc>https://vedicrajkumar.com/a/premlata-jain.en</loc>
-    <lastmod>2026-10-24</lastmod>
-    <xhtml:link rel="alternate" hreflang="hi" href="https://vedicrajkumar.com/a/premlata-jain"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://vedicrajkumar.com/a/premlata-jain.en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://vedicrajkumar.com/a/premlata-jain"/>
-  </url>
-  <url>
-    <loc>https://vedicrajkumar.com/a/priyanka-jain</loc>
-    <lastmod>2026-10-24</lastmod>
-    <xhtml:link rel="alternate" hreflang="hi" href="https://vedicrajkumar.com/a/priyanka-jain"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://vedicrajkumar.com/a/priyanka-jain.en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://vedicrajkumar.com/a/priyanka-jain"/>
-  </url>
-  <url>
-    <loc>https://vedicrajkumar.com/a/priyanka-jain.en</loc>
-    <lastmod>2026-10-24</lastmod>
-    <xhtml:link rel="alternate" hreflang="hi" href="https://vedicrajkumar.com/a/priyanka-jain"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://vedicrajkumar.com/a/priyanka-jain.en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://vedicrajkumar.com/a/priyanka-jain"/>
   </url>
   <url>
     <loc>https://vedicrajkumar.com/a/priyansh-singh-chauhan</loc>
@@ -265,6 +223,20 @@
     <xhtml:link rel="alternate" hreflang="hi" href="https://vedicrajkumar.com/a/rajkumar"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://vedicrajkumar.com/a/rajkumar.en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://vedicrajkumar.com/a/rajkumar"/>
+  </url>
+  <url>
+    <loc>https://vedicrajkumar.com/a/surabhi-sharma</loc>
+    <lastmod>2026-10-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://vedicrajkumar.com/a/surabhi-sharma"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vedicrajkumar.com/a/surabhi-sharma.en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vedicrajkumar.com/a/surabhi-sharma"/>
+  </url>
+  <url>
+    <loc>https://vedicrajkumar.com/a/surabhi-sharma.en</loc>
+    <lastmod>2026-10-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://vedicrajkumar.com/a/surabhi-sharma"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vedicrajkumar.com/a/surabhi-sharma.en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vedicrajkumar.com/a/surabhi-sharma"/>
   </url>
   <url>
     <loc>https://vedicrajkumar.com/a/swami-rajeev-anand</loc>
