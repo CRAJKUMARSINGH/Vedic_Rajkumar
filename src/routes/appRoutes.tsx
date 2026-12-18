@@ -58,6 +58,7 @@ const HoraryAstrologyPage = lazy(() => import('@/pages/HoraryAstrologyPage'));
 const MedicalAstrologyPage = lazy(() => import('@/pages/MedicalAstrologyPage'));
 const NumerologyPage = lazy(() => import('@/pages/NumerologyPage'));
 const FinancialAstrologyPage = lazy(() => import('@/pages/FinancialAstrologyPage'));
+const WealthRulesPage = lazy(() => import('@/pages/WealthRulesPage'));
 const LearningPlatformPage = lazy(() => import('@/pages/LearningPlatformPage'));
 const AstrologerMarketplacePage = lazy(() => import('@/pages/AstrologerMarketplacePage'));
 const CommunityPage = lazy(() => import('@/pages/CommunityPage'));
@@ -162,6 +163,7 @@ export const APP_ROUTES: AppRoute[] = [
   route('/medical-astrology', <MedicalAstrologyPage />),
   route('/numerology', <NumerologyPage />),
   route('/financial-astrology', <FinancialAstrologyPage />),
+  route('/wealth-rules', <WealthRulesPage />),
   route('/learn', <LearningPlatformPage />),
   route('/marketplace', <AstrologerMarketplacePage />),
   route('/community', <CommunityPage />),

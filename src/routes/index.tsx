@@ -83,6 +83,7 @@ const JaiminiPage              = lazy(() => import('@/pages/JaiminiPage'));
 const TajikPage                = lazy(() => import('@/pages/TajikPage'));
 const MedicalAstrologyPage     = lazy(() => import('@/pages/MedicalAstrologyPage'));
 const FinancialAstrologyPage   = lazy(() => import('@/pages/FinancialAstrologyPage'));
+const WealthRulesPage          = lazy(() => import('@/pages/WealthRulesPage'));
 const LalKitabPage             = lazy(() => import('@/pages/LalKitabPage'));
 const BabyNameSuggestionsPage  = lazy(() => import('@/pages/BabyNameSuggestionsPage'));
 const HoraryAstrologyPage      = lazy(() => import('@/pages/HoraryAstrologyPage'));
@@ -304,6 +305,7 @@ export const routes: RouteConfig[] = [
   { path: '/tajik',                element: <TajikPage /> },
   { path: '/medical-astrology',    element: <MedicalAstrologyPage /> },
   { path: '/financial-astrology',  element: <FinancialAstrologyPage /> },
+  { path: '/wealth-rules',         element: <WealthRulesPage /> },
   { path: '/lal-kitab',            element: <LalKitabPage /> },
   { path: '/baby-names',           element: <BabyNameSuggestionsPage /> },
   { path: '/horary',               element: <HoraryAstrologyPage /> },

@@ -56,8 +56,17 @@ const storageMock = () => {
 Object.defineProperty(global, 'localStorage', { value: storageMock(), writable: true });
 Object.defineProperty(global, 'sessionStorage', { value: storageMock(), writable: true });
 
-// Mock fetch
-global.fetch = vi.fn();
+// Mock fetch — resolves to a minimal Response-like object so callers that
+// chain `.then(...)` / `.catch(...)` (e.g. the observability logger) do not
+// crash on `undefined`. Tests may still override with mockResolvedValue*.
+global.fetch = vi.fn(() =>
+  Promise.resolve({
+    ok: true,
+    status: 200,
+    json: () => Promise.resolve({}),
+    text: () => Promise.resolve(''),
+  } as unknown as Response),
+);
 
 // Mock URL object methods
 global.URL.createObjectURL = vi.fn(() => 'mocked-url');

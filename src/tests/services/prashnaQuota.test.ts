@@ -24,12 +24,24 @@ describe('prashna daily quota', () => {
   });
 
   it(`blocks the question after the ${FREE_LIMITS.questionsPerDay} free ones`, () => {
+    // Use a date AFTER the testing waiver (15 Aug 2027) so this exercises the
+    // real Free-tier cap rather than the lifted testing limit.
+    const day = new Date('2027-09-01T10:00:00');
     for (let i = 0; i < FREE_LIMITS.questionsPerDay; i++) {
-      expect(canAskPrashna()).toBe(true);
-      recordPrashnaQuestion();
+      expect(canAskPrashna(day)).toBe(true);
+      recordPrashnaQuestion(day);
     }
-    expect(getPrashnaUsedToday()).toBe(FREE_LIMITS.questionsPerDay);
-    expect(canAskPrashna()).toBe(false);
+    expect(getPrashnaUsedToday(day)).toBe(FREE_LIMITS.questionsPerDay);
+    expect(canAskPrashna(day)).toBe(false);
+  });
+
+  it('lifts the daily limit during the testing waiver (through 15 Aug 2027)', () => {
+    const during = new Date('2026-12-18T12:00:00');
+    for (let i = 0; i < FREE_LIMITS.questionsPerDay * 5; i++) {
+      recordPrashnaQuestion(during);
+    }
+    expect(getPrashnaUsedToday(during)).toBe(FREE_LIMITS.questionsPerDay * 5);
+    expect(canAskPrashna(during)).toBe(true);
   });
 
   it('rolls the count over on the next local day', () => {

@@ -487,6 +487,16 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     isNew: true,
   },
   {
+    path: '/wealth-rules',
+    label: 'Wealth Rules',
+    labelHi: 'धन नियम',
+    description: 'Nine classical Sundara Rajan wealth tests on your chart',
+    descriptionHi: 'आपकी कुंडली पर नौ शास्त्रीय सुंदरा राजन धन परीक्षण',
+    icon: '🧮',
+    category: 'life-domains',
+    badge: 'Research',
+  },
+  {
     path: '/baby-names',
     label: 'Baby Names',
     labelHi: 'बच्चों के नाम',

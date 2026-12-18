@@ -242,7 +242,9 @@ export const KeyboardShortcuts = ({
         <button
           onClick={() => setIsHelpVisible(!isHelpVisible)}
           className={cn(
-            'fixed bottom-4 left-4 z-40',
+            // Lift above the mobile bottom tab bar (h-14, md:hidden); sit at
+            // bottom-4 on desktop where there is no bottom nav.
+            'fixed bottom-20 left-4 z-40 md:bottom-4',
             'flex items-center gap-2 px-3 py-2',
             'bg-primary text-primary-foreground rounded-lg shadow-lg',
             'hover:bg-primary/90 transition-colors',

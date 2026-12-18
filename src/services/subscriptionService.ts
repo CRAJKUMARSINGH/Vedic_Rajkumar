@@ -190,8 +190,24 @@ export function getPrashnaUsedToday(now: Date = new Date()): number {
   return readPrashnaUsage(now).count;
 }
 
+/**
+ * Pre-launch testing waiver.
+ *
+ * The app is in its testing stage, so the Free-plan Prashna daily cap
+ * (FREE_LIMITS.questionsPerDay) is lifted for everyone — testers are never
+ * blocked by the paywall. The waiver lapses on its own after 15 Aug 2027 and
+ * normal Free-tier gating resumes with no code change required.
+ */
+export const TESTING_WAIVER_UNTIL = '2027-08-15';
+
+/** True while the testing waiver is in force (inclusive through 15 Aug 2027). */
+export function isTestingWaiverActive(now: Date = new Date()): boolean {
+  return localDayKey(now) <= TESTING_WAIVER_UNTIL;
+}
+
 /** Whether another Prashna question may be analysed right now. Pro is never limited. */
 export function canAskPrashna(now: Date = new Date()): boolean {
+  if (isTestingWaiverActive(now)) return true; // testing-stage waiver
   return isPro() || getPrashnaUsedToday(now) < FREE_LIMITS.questionsPerDay;
 }
 

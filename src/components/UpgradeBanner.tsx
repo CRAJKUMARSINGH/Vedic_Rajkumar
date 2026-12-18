@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Zap, X, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { isPro, getCurrentPlan, getSubscription } from "@/services/subscriptionService";
+import { isPro, getSubscription, isTestingWaiverActive } from "@/services/subscriptionService";
 import { Link } from "react-router-dom";
 
 interface BannerProps {
@@ -18,6 +18,9 @@ export function UpgradeBanner({ isHi = false }: BannerProps) {
   const [dismissed, setDismissed] = useState(false);
   const pro = isPro();
   const sub = getSubscription();
+  // Testing stage: the free daily limit is waived until 15 Aug 2027, so the
+  // banner must not advertise a paywall that no longer blocks anyone.
+  const testing = isTestingWaiverActive();
 
   if (dismissed) return null;
 
@@ -54,16 +57,22 @@ export function UpgradeBanner({ isHi = false }: BannerProps) {
       <div className={`flex items-center gap-2 flex-wrap ${isHi ? "font-hindi" : ""}`}>
         <Zap className="w-4 h-4 text-amber-400 shrink-0" />
         <span className="text-slate-200">
-          {isHi
-            ? "निःशुल्क प्लान: 3 प्रश्न/दिन · असीमित के लिए प्रो अपग्रेड करें"
-            : "Free plan: 3 questions/day · Upgrade to Pro for unlimited access"}
+          {testing
+            ? isHi
+              ? "🧪 परीक्षण चरण: सभी प्रश्न अनलॉक — 15 अगस्त 2027 तक कोई दैनिक सीमा नहीं"
+              : "🧪 Testing phase: all questions unlocked — no daily limit until 15 Aug 2027"
+            : isHi
+              ? "निःशुल्क प्लान: 3 प्रश्न/दिन · असीमित के लिए प्रो अपग्रेड करें"
+              : "Free plan: 3 questions/day · Upgrade to Pro for unlimited access"}
         </span>
-        <Link to="/pricing">
-          <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white h-7 px-3 text-xs">
-            <Sparkle className="w-3 h-3 mr-1" />
-            {isHi ? "₹499/माह" : "₹499/mo — Upgrade"}
-          </Button>
-        </Link>
+        {!testing && (
+          <Link to="/pricing">
+            <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white h-7 px-3 text-xs">
+              <Sparkle className="w-3 h-3 mr-1" />
+              {isHi ? "₹499/माह" : "₹499/mo — Upgrade"}
+            </Button>
+          </Link>
+        )}
       </div>
       <button
         onClick={() => setDismissed(true)}

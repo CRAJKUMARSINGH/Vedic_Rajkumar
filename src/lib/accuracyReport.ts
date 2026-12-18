@@ -45,6 +45,7 @@ export const UNVERIFIED_AREAS: UnverifiedArea[] = [
   { area: 'Divisional charts (D9 and up)', why: 'inherit a verified ascendant and Moon, but their own transform is unverified.' },
   { area: 'Interpretation prose', why: 'authored text; no accuracy claim applies.' },
   { area: 'Lal Kitab remedies', why: 'house-keyed rows transcribed from one 1952 printing plus practitioner tradition; rin is a defined rule set, not a transcription.' },
+  { area: 'Sundara Rajan wealth rules', why: 'a nine-test classical checklist applied to computed positions; the rule set is interpretive and its corpus audit showed most tests carry little discriminating power — no outcome validation exists.' },
 ];
 
 export const DELTA_T_NOTE =

@@ -1,4 +1,0 @@
-Delete these two files from public/a/ before committing:
-  public/a/pankaj-jain.html
-  public/a/pankaj-jain.en.html
-They are orphans (no matching corpus entry) and cause answers:html to exit 1.

@@ -113,6 +113,7 @@ import {
   getPrashnaUsedToday,
   recordPrashnaQuestion,
   isPro,
+  isTestingWaiverActive,
   FREE_LIMITS,
 } from '@/services/subscriptionService';
 
@@ -277,8 +278,11 @@ const QuestionPage = () => {
   // advertises, now actually enforced for the UI. Pro is never limited.
   const [prashnaUsed, setPrashnaUsed] = useState(() => getPrashnaUsedToday());
   const proActive = isPro();
+  // Testing-stage waiver — limits stay lifted until 15 Aug 2027, so the gate
+  // must remain open even after the free count is spent.
+  const testingWaiverActive = isTestingWaiverActive();
   const remainingFree = Math.max(0, FREE_LIMITS.questionsPerDay - prashnaUsed);
-  const quotaExhausted = !proActive && remainingFree === 0;
+  const quotaExhausted = !proActive && !testingWaiverActive && remainingFree === 0;
 
   const selectedJatak = JATAKS.find(j => j.id === selectedJatakId);
 
@@ -1146,7 +1150,7 @@ const QuestionPage = () => {
                   </>
                 )}
               </Button>
-              {!proActive && (
+              {!proActive && !testingWaiverActive && (
                 <p className="text-xs text-muted-foreground" aria-live="polite">
                   {quotaExhausted
                     ? L('Daily free limit reached.', 'आज की निःशुल्क सीमा समाप्त।')

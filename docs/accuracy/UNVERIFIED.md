@@ -12,16 +12,17 @@ So the published disclosure and this document cannot disagree.
 
 ## The list
 
-| Area                          | Why                                                                                                                              |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Varas (weekday)               | derived from the calendar, never cross-checked against a fixture.                                                                |
-| Vimshottari dasha dates       | computed twice by independent code and the two agree, but neither is checked against JHora.                                      |
-| Yogas                         | rule-based; no external authority consulted.                                                                                     |
-| Shadbala                      | a formula chain with no published worked example in the corpus.                                                                  |
-| Ashtakavarga                  | same as shadbala.                                                                                                                |
-| Divisional charts (D9 and up) | inherit a verified ascendant and Moon, but their own transform is unverified.                                                    |
-| Interpretation prose          | authored text; no accuracy claim applies.                                                                                        |
-| Lal Kitab remedies            | house-keyed rows transcribed from one 1952 printing plus practitioner tradition; rin is a defined rule set, not a transcription. |
+| Area                          | Why                                                                                                                                                                                                  |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Varas (weekday)               | derived from the calendar, never cross-checked against a fixture.                                                                                                                                    |
+| Vimshottari dasha dates       | computed twice by independent code and the two agree, but neither is checked against JHora.                                                                                                          |
+| Yogas                         | rule-based; no external authority consulted.                                                                                                                                                         |
+| Shadbala                      | a formula chain with no published worked example in the corpus.                                                                                                                                      |
+| Ashtakavarga                  | same as shadbala.                                                                                                                                                                                    |
+| Divisional charts (D9 and up) | inherit a verified ascendant and Moon, but their own transform is unverified.                                                                                                                        |
+| Interpretation prose          | authored text; no accuracy claim applies.                                                                                                                                                            |
+| Lal Kitab remedies            | house-keyed rows transcribed from one 1952 printing plus practitioner tradition; rin is a defined rule set, not a transcription.                                                                     |
+| Sundara Rajan wealth rules    | a nine-test classical checklist applied to computed positions; the rule set is interpretive and its corpus audit showed most tests carry little discriminating power — no outcome validation exists. |
 
 ## Arudha Pada Interpretation Rules
 

@@ -76,6 +76,7 @@
     "budget:check": "node scripts/bundle-budget.mjs",
     "budget:update": "npm run build && node scripts/bundle-budget.mjs --update-baseline",
     "audit:routes": "node scripts/audit-routes.mjs",
+    "audit:rules": "tsx scripts/rule-audit.ts",
     "i18n:check": "node scripts/check-i18n.mjs",
     "test:perf:mobile": "playwright test tests/e2e/perf-mobile.spec.ts --project=chromium",
     "lhci": "lhci autorun",
